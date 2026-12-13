@@ -111,8 +111,24 @@ const TAIL = 9;          // финальная заставка после оз�
 const Q = new URLSearchParams(location.search);
 const RENDER = Q.has('render');
 if (RENDER) document.body.classList.add('render');
-let SCALE = Q.has('dur') ? (+Q.get('dur')) / BASE_AUDIO : 1;
-const at = s => LEADER + s * SCALE;   // время из «секунды озвучки» в секунды ролика
+// Начала 16 реплик: в разметке сцен (BASE) и в реальной озвучке assets/interview.mp3 (найдены по паузам).
+const CUES_BASE = [0, 14, 16, 19, 40, 42, 55, 58, 74, 79, 100, 102, 117, 120, 137, 147, 150];
+const CUES_MP3  = [0, 14.43, 17.30, 20.24, 46.91, 49.48, 63.12, 65.71, 83.28, 87.58, 111.12, 112.80, 130.95, 133.26, 147.66, 157.49, 160.44];
+let CUES = CUES_BASE;
+function useAudioLength(dur) {
+  // та самая озвучка — точная привязка к репликам, другая — просто растягиваем пропорционально
+  CUES = Math.abs(dur - CUES_MP3.at(-1)) < 1 ? CUES_MP3 : CUES_BASE.map(x => x * dur / BASE_AUDIO);
+}
+if (Q.has('dur')) useAudioLength(+Q.get('dur'));
+function mapT(s) {
+  for (let i = 1; i < CUES_BASE.length; i++) {
+    if (s <= CUES_BASE[i] || i === CUES_BASE.length - 1) {
+      const a = CUES_BASE[i - 1], b = CUES_BASE[i];
+      return CUES[i - 1] + (s - a) * (CUES[i] - CUES[i - 1]) / (b - a);
+    }
+  }
+}
+const at = s => LEADER + mapT(s);   // время из «секунды разметки» в секунды ролика
 let DURATION = 0;
 
 const world = document.getElementById('world');
@@ -603,7 +619,7 @@ function fit() {
 addEventListener('resize', fit);
 
 function setAudio(dur) {
-  hasAudio = true; SCALE = dur / BASE_AUDIO;
+  hasAudio = true; useAudioLength(dur);
   build(); seek(0);
 }
 audio.addEventListener('loadedmetadata', () => { if (!RENDER && isFinite(audio.duration)) setAudio(audio.duration); });
