@@ -91,6 +91,7 @@
 <script src="assets/vectors/doctor.js"></script>
 <script src="assets/vectors/actress.js"></script>
 <script src="assets/vectors/aimanov.js"></script>
+<script src="assets/vectors/aimanov_old.js"></script>
 <script src="assets/photos.js"></script>
 <script>
 /* =========================================================================
@@ -336,7 +337,7 @@ function build() {
     rays(s, t0, t1, 'rgba(163,39,28,.10)', 30);
     const hasV = window.VECTORS && VECTORS.aimanov;
     if (hasV) {
-      vectorPortrait(s, 'aimanov', 1060, 90, 900, t0 + .1, 3);
+      vectorPortrait(s, 'aimanov', 1020, 100, 880, t0 + .1, 3);
     } else {
       // нет фото — делаем монограмму
       const c = el('div', { class: 'abs ruslan', style: { left: '1180px', top: '170px', width: '600px', height: '600px', borderRadius: '50%', border: '10px solid var(--ink)', display: 'grid', placeItems: 'center', fontSize: '250px', color: 'var(--red)' } }, s, 'ША');
@@ -386,7 +387,7 @@ function build() {
     const head = el('div', { class: 'abs', style: { left: 0, right: 0, top: '60px', textAlign: 'center', font: "italic 64px 'PT Serif'" } }, s, 'а среди пациентов — артисты эстрады и оперы…');
     life(head, L(15.8), L(21.3), .4, .3, { transform: 'translateY(-60px)' });
     polaroid(s, photo(0), 330, 200, 520, 660, L(16.2), L(21.4), -7, -1500, -50);
-    polaroid(s, photo(1), 1070, 210, 500, 650, L(17), L(21.4), 6, 1500, 45);
+    polaroid(s, photo(2), 1070, 210, 500, 650, L(17), L(21.4), 6, 1500, 45);
     stamp(s, 'СЮРПРИЗ!', 700, 760, L(18.6), L(21.4), -9, 110);
   }
 
@@ -401,7 +402,7 @@ function build() {
     K(w1, t0 + .1, .5, [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.4,1.5,.5,1)' });
     K(w2, t0 + .6, .5, [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.4,1.5,.5,1)' });
     const strip = el('div', { class: 'strip', style: { top: '320px', left: '1920px', transform: 'rotate(-3deg)' } }, s);
-    const frames = [...PHOTOS.map(p => p.src), 'assets/vectors/doctor.svg', 'assets/vectors/actress.svg'];
+    const frames = [...PHOTOS.map(p => p.src), 'assets/vectors/doctor.svg', 'assets/vectors/aimanov.svg', 'assets/vectors/actress.svg'];
     for (let i = 0; i < 12; i++) { const f = el('div', { class: 'fr' }, strip); el('img', { src: frames[i % frames.length], alt: '' }, f); }
     K(strip, t0 + 1, t1 - t0 - 1, [{ transform: 'rotate(-3deg) translateX(0)' }, { transform: 'rotate(-3deg) translateX(-7000px)' }], { ease: 'linear' });
     const tick = el('div', { class: 'abs mono', style: { left: 0, right: 0, bottom: '50px', textAlign: 'center', fontSize: '44px', letterSpacing: '10px', color: 'var(--paper)' } }, s, 'ПЕСНИ · ОПЕРА · ЭСТРАДА · ОРКЕСТР · СМЕХ');
@@ -444,7 +445,7 @@ function build() {
     const av = el('div', { class: 'abs', style: { left: '700px', top: '200px' } }, s);
     vectorPortrait(av, 'actress', 0, 0, 760, t0 + 2.2, 3);
     life(av, t0 + 2, at(92), .3, .5);
-    polaroid(s, photo(1), 1180, 190, 520, 690, at(85.5), at(93.5), 5, 1600, 50);
+    polaroid(s, photo(2), 1180, 190, 520, 690, at(85.5), at(93.5), 5, 1600, 50);
     polaroid(s, photo(0), 160, 230, 480, 640, at(86.5), at(93.5), -6, -1600, -50);
     stamp(s, 'ПЕРВЫЙ РАЗ ПЕРЕД КАМЕРОЙ', 360, 900, at(88.2), at(93.5), -3, 52);
     // дрожь
@@ -490,7 +491,7 @@ function build() {
     life(motor, t0 + 1.5, at(105.8), .15, .3, { transform: 'scale(2.5) rotate(-10deg)' });
     // «лютый монтаж»: фото пролетают сквозь камеру, со вспышками
     const flash = el('div', { class: 'abs', style: { inset: 0, background: '#fff8e6', opacity: 0 } }, s);
-    const pics = [...PHOTOS, { src: 'assets/vectors/doctor.svg', cap: 'доктор Лавров' }, { src: 'assets/vectors/actress.svg', cap: '' }];
+    const pics = [...PHOTOS, { src: 'assets/vectors/doctor.svg', cap: 'доктор Лавров' }, { src: 'assets/vectors/aimanov.svg', cap: '' }, { src: 'assets/vectors/aimanov_old.svg', cap: '' }];
     for (let i = 0; i < 12; i++) {
       const p = pics[i % pics.length], st = at(112) + i * .58;
       const n = el('div', { class: 'photo', style: { left: '660px', top: '200px', width: '600px', height: '720px' } }, s);
@@ -519,7 +520,7 @@ function build() {
     life(pre, t0 + .8, at(129.2), .8, .5, { transform: 'translateY(40px)' });
     const who = el('div', { class: 'abs who', style: { left: 0, right: 0, top: '690px', textAlign: 'center' } }, s, '— Шакен Айманов');
     K(who, at(132), .8, [{ opacity: 0 }, { opacity: 1 }]);
-    if (window.VECTORS && VECTORS.aimanov) { const v = vectorPortrait(s, 'aimanov', 1500, 640, 400, at(130), 2); v.style.opacity = .9; }
+    if (window.VECTORS && VECTORS.aimanov_old) { const v = vectorPortrait(s, 'aimanov_old', 1430, 600, 420, at(130), 2.2); v.style.boxShadow = '0 20px 40px rgba(0,0,0,.3)'; }
   }
 
   /* 10. Премьера: билеты-штампы */
