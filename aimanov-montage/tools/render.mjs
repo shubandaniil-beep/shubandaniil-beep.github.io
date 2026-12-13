@@ -13,11 +13,11 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [hArg = '720', fromArg = '0', toArg = ''] = process.argv.slice(2);
 const H = +hArg, W = Math.round(H * 16 / 9), fps = 25;
-const audio = path.join(root, 'assets', 'mix.mp3');
+const audio = path.join(root, 'assets', process.env.MIX || 'mix.mp3');
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H } });
-await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?render=1');
+await page.goto(pathToFileURL(path.join(root, process.env.PAGE || 'v3.html')).href + '?render=1');
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(600);
 const total = await page.evaluate(() => window.getDuration());

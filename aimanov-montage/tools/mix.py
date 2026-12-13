@@ -142,6 +142,7 @@ def main():
     ve = lp(np.abs(vbus), 8); duck = 1 - .45 * np.clip(ve / .12, 0, 1)
     # музыка: громко на заставке и в финале, тихо под голосом
     loop = disco_loop(); mus = np.tile(loop, N // len(loop) + 1)[:N]
+    if os.environ.get('NO_MUSIC'): mus = mus * 0
     v_slow = lp(np.abs(vbus), 1.5)
     speak = np.clip(v_slow / .05, 0, 1)
     mgain = .7 - .47 * speak
@@ -150,8 +151,8 @@ def main():
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix = mix[:int(dur * SR)]
     wav = os.path.join(ROOT, 'out', 'mix.wav'); sf.write(wav, mix, SR)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '160k', os.path.join(ROOT, 'assets', 'mix.mp3')], check=True)
-    print('OK: assets/mix.mp3', round(dur, 2), 'с')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '160k', os.path.join(ROOT, 'assets', os.environ.get('MIX', 'mix.mp3'))], check=True)
+    print('OK: assets/' + os.environ.get('MIX', 'mix.mp3'), round(dur, 2), 'с')
 
 if __name__ == '__main__':
     main()
