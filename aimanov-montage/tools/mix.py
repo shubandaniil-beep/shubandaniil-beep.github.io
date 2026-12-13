@@ -120,6 +120,37 @@ def disco_loop():
     mix = y_k * .9 + y_s * .6 + y_h * .5 + y_b * .8 + y_p + y_a
     return mix / np.abs(mix).max() * .9
 
+# ---------- свой хип-хоп бит для сцены с Канье: 80 BPM, 808, хлопок, хэты ----------
+def hiphop(dur):
+    beat = 60 / 80; L = int(dur * SR); y = np.zeros(L)
+    def put(i, x, g=1.):
+        if i >= L: return
+        j = min(L, i + len(x)); y[i:j] += x[:j - i] * g
+    t8 = t_(1.6)
+    def k808(f0):  # бас-бочка 808 с длинным хвостом и лёгким перегрузом
+        f = f0 * (1 + 2.5 * np.exp(-t8 * 40))
+        return np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t8 * 1.6)) * .8
+    tc = t_(.3); nc = rng.normal(0, 1, len(tc))
+    clap = sum(np.roll((nc - lp(nc, 1200)) * np.exp(-tc * 28), int(d * SR)) for d in (0, .012, .024)) * .35
+    th = t_(.05); nh = rng.normal(0, 1, len(th)); hat = (nh - lp(nh, 7000)) * np.exp(-th * 90) * .25
+    tp = t_(1.2)
+    def stab(fs):  # тёмный аккорд, как семпл пианино
+        return sum(np.sin(2 * np.pi * f * tp) * (1 + .5 * np.sin(2 * np.pi * 2 * f * tp)) for f in fs) * np.exp(-tp * 2.2) * .08
+    prog = [([55.0], [220, 261.63, 329.63]), ([43.65], [174.61, 220, 261.63]), ([49.0], [196, 233.08, 293.66]), ([41.2], [164.81, 207.65, 246.94])]
+    for bar in range(int(dur / (4 * beat)) + 1):
+        b0 = bar * 4 * beat; root, ch = prog[bar % 4]
+        for q, f in ((0, 1), (1.5, 1), (2.75, 1.5)):
+            put(int((b0 + q * beat) * SR), k808(root[0] * f))
+        put(int((b0 + 2 * beat) * SR), clap)
+        for s16 in range(16):
+            g = .6 + .4 * (s16 % 2 == 0)
+            put(int((b0 + s16 * beat / 4) * SR), hat, g)
+            if s16 in (14, 15):  # дробь хэтов в конце такта
+                put(int((b0 + (s16 + .5) * beat / 4) * SR), hat, .5)
+        put(int(b0 * SR), stab(ch)); put(int((b0 + 2.5 * beat) * SR), stab(ch), .7)
+    y = np.tanh(y * 1.3)
+    return y / (np.abs(y).max() + 1e-9) * .9
+
 SOUNDS = {k: f() for k, f in dict(chime=chime, hit=hit, whoosh=whoosh, shutter=shutter, glitch=glitch, beep=beep, tick=tick, pop=pop, clap=clap, type=typ, ring=ring).items()}
 
 def main():
@@ -146,8 +177,13 @@ def main():
     v_slow = lp(np.abs(vbus), 1.5)
     speak = np.clip(v_slow / .05, 0, 1)
     mgain = .7 - .47 * speak
-    fade = np.minimum(1, t / .2) * np.clip((dur - t) / 1.8, 0, 1)
+    post = data.get('post') or dur
+    fade = np.minimum(1, t / .2) * np.clip((post - t) / 1.5, 0, 1)
     mix = vbus + fxbus * .3 * duck + bed * duck * .5 + mus * mgain * fade
+    if post < dur:  # сцена с Канье: свой бит
+        hp = hiphop(dur - post + .1); a = int(post * SR); n = min(len(hp), N - a)
+        tt = np.arange(n) / SR; env_h = np.minimum(1, tt / .05) * np.clip((dur - post - tt) / .8, 0, 1)
+        mix[a:a + n] += hp[:n] * env_h * .75
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix = mix[:int(dur * SR)]
     wav = os.path.join(ROOT, 'out', 'mix.wav'); sf.write(wav, mix, SR)

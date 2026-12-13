@@ -84,7 +84,10 @@ const OUTRO = 4.6;    // финальный титр после голоса
 const TM = window.TIMING;
 const SENT = [null];  // предложения 1..56, время в секундах ролика
 TM.lines.forEach((L, li) => L.sentences.forEach(s => SENT.push({ ...s, start: s.start + LEADER, end: s.end + LEADER, speaker: L.speaker, line: li })));
-const DURATION = LEADER + TM.duration + OUTRO;
+const POST = 7.2;     // сцена после титров: Канье
+const POST_START = LEADER + TM.duration + OUTRO;
+window.POST_START = POST_START;
+const DURATION = POST_START + POST;
 const IMG = n => `assets/photos/${n}_hd.jpg`;
 
 /* ======================= ДВИЖОК ======================= */
@@ -477,6 +480,38 @@ const SHOT = {
       if (at) { K(n, T(at), .4, [{ opacity: 0, transform: `rotate(${i ? 4 : -4}deg) translateY(-600px)` }, { opacity: 1, transform: `rotate(${i ? 4 : -4}deg) translateY(0)` }], { ease: 'cubic-bezier(.3,1.3,.5,1)' }); sfx(T(at) + .3, 'hit', .5); }
     });
   },
+  // сцена после титров: Канье хотел прийти, но рейс перенесли
+  kanye(sc, t0, t1) {
+    sc.n.style.background = 'radial-gradient(ellipse at 30% 50%, #2a0d12 0%, #050507 70%)';
+    sparkles(sc.inner, t0, t1, 14, 31);
+    const ps = txt(sc.inner, 'P.S.', 'rb', { left: '110px', right: 'auto', textAlign: 'left', top: '70px', fontSize: '120px', color: '#ff2236', textShadow: r3d(10) }, t0 + .15, 'slam', { rot: -4, g: .6 });
+    const pol = el('div', { class: 'abs', style: { left: '120px', top: '230px', width: '780px', background: '#f6f1e6', padding: '26px 26px 96px', boxShadow: '0 40px 80px rgba(0,0,0,.75)' } }, sc.inner);
+    el('img', { src: 'assets/photos/kanye.jpg', alt: '', style: { display: 'block', width: '100%', height: '548px', objectFit: 'cover' } }, pol);
+    el('div', { class: 'abs script', style: { left: 0, right: 0, bottom: '22px', textAlign: 'center', fontSize: '50px', color: '#1a1410' } }, pol, 'он правда хотел прийти');
+    el('div', { class: 'abs', style: { top: '-20px', left: '50%', width: '170px', height: '44px', marginLeft: '-85px', background: 'rgba(254,197,12,.75)', transform: 'rotate(3deg)' } }, pol);
+    enter(pol, t0 + .35, 'drop', { rot: -4 });
+    flash(t0 + .9, .7); sfx(t0 + .9, 'shutter', .8);
+    K(pol, t0 + 1.2, t1 - t0 - 1.2, [{ transform: 'rotate(-4deg) scale(1)' }, { transform: 'rotate(-3deg) scale(1.04)' }], { ease: 'linear' });
+    const box = el('div', { class: 'abs', style: { left: '1000px', top: '210px', width: '820px' } }, sc.inner);
+    const k = el('div', { class: 'kick', style: { display: 'flex', alignItems: 'center', gap: '16px' } }, box, '<span style="width:60px;height:6px;background:var(--gold);display:inline-block"></span>срочная новость');
+    enter(k, t0 + 1.1, 'fade');
+    const h = el('div', { class: 'm9', style: { fontSize: '74px', lineHeight: 1.02, margin: '24px 0 34px', whiteSpace: 'normal' } }, box, 'Канье Вест очень хотел посмотреть нашу презентацию…');
+    K(h, t0 + 1.4, .7, [{ clipPath: 'inset(0 100% -10% 0)' }, { clipPath: 'inset(0 0% -10% 0)' }], { ease: 'cubic-bezier(.6,0,.2,1)' });
+    sfx(t0 + 1.35, 'whoosh', .4);
+    const but = el('div', { class: 'rb', style: { fontSize: '112px', color: '#ff2236', textShadow: r3d(14), whiteSpace: 'normal' } }, box, 'но его рейс перенесли');
+    enter(but, t0 + 3.0, 'slam', { rot: -3, g: .9 });
+    const board = el('div', { class: 'abs', style: { right: '90px', top: '60px', display: 'grid', gridTemplateColumns: 'auto auto auto auto', gap: '6px 26px', background: '#050505', border: '3px solid #2b2b2b', borderRadius: '10px', padding: '16px 24px', font: "700 30px 'PT Mono', monospace", color: '#ffd84a' } }, sc.inner,
+      '<span style="color:#888;font-size:20px">РЕЙС</span><span style="color:#888;font-size:20px">ОТКУДА</span><span style="color:#888;font-size:20px">КУДА</span><span style="color:#888;font-size:20px">СТАТУС</span><span>YE 1957</span><span>LOS ANGELES</span><span>ALMATY</span><span class="st" style="color:#ff2236">ПЕРЕНЕСЁН</span>');
+    enter(board, t0 + 4.0, 'rise'); sfx(t0 + 4.0, 'beep', .5);
+    const st = board.querySelector('.st');
+    tickers.push(t => { if (t >= t0 && t < t1) st.style.opacity = Math.floor(t * 2.5) % 2 ? 1 : .25; });
+    const bar = el('div', { class: 'abs', style: { left: 0, right: 0, bottom: 0, height: '70px', background: '#ff2236', overflow: 'hidden' } }, sc.inner);
+    const run = el('div', { class: 'abs m9', style: { left: 0, top: '14px', fontSize: '40px', whiteSpace: 'nowrap', letterSpacing: '2px' } }, bar, 'СРОЧНО: КАНЬЕ ВЕСТ ПЕРЕДАЁТ ПРИВЕТ · РЕЙС YE 1957 ЛОС-АНДЖЕЛЕС — АЛМАТЫ ПЕРЕНЕСЁН · ПРЕЗЕНТАЦИЯ ПРОДОЛЖАЕТСЯ БЕЗ НЕГО · СРОЧНО: КАНЬЕ ВЕСТ ПЕРЕДАЁТ ПРИВЕТ ·');
+    K(bar, t0 + 4.4, .35, [{ transform: 'translateY(100%)' }, { transform: 'none' }]);
+    K(run, t0 + 4.4, t1 - t0 - 4.4, [{ transform: 'translateX(1920px)' }, { transform: 'translateX(-900px)' }], { ease: 'linear' });
+    K(sc.inner, t1 - .7, .7, [{ opacity: 1 }, { opacity: 0 }], { ease: 'ease-in' });
+    NOCAP.push([t0, t1]);
+  },
   title(sc, t0, t1, o) {
     sc.n.style.background = 'radial-gradient(ellipse at 50% 45%, #1c2a52 0%, #050710 70%)';
     sparkles(sc.inner, t0, t1, 30, 17);
@@ -576,12 +611,14 @@ const EDIT = [
   [55, 'photo', { img: 'aimanov3', pos: '50% 40%', from: [1.3, 0, 2], to: [1.2, 0, 2] }, 'flash'],
   [56, 'cd', { img: 'poster', pos: '50% 10%', script: 'Приходите!', ss: 140, sy: 480, at: [56, 'приходите'], foot: 'во всех кинотеатрах' }, 'push'],
   ['end', 'title', { l1: 'СПАСИБО,', l2: 'ДОКТОР.', sub: '«НАШ МИЛЫЙ ДОКТОР» · КАЗАХФИЛЬМ · 1957', disc: 'Воображаемое интервью. Реплики Ш. Айманова — художественная реконструкция.' }, 'iris'],
+  ['post', 'kanye', {}, 'glitch'],
 ];
 
 
 function startOf(spec) {
   if (spec === 0) return 0;
   if (spec === 'end') return SENT[56].end + .3;
+  if (spec === 'post') return POST_START;
   return T(spec) - (Array.isArray(spec) ? .06 : .1);  // склейка чуть раньше слова — монтаж «попадает» в голос
 }
 function build() {
