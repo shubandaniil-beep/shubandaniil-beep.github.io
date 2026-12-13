@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш милый доктор — монтаж</title>
+<meta name="claude:search" content="Клиповый монтаж в стиле старой кинохроники к воображаемому радиоинтервью о фильме «Наш милый доктор» (1957). Зритель нажимает Play: под озвучку идут быстрые склейки, реальные фото и векторные портреты на весь экран, огромный кинетический текст, субтитры слово за словом, вспышки и тряска. Похоже на эдит из Reels или TikTok, ретро-моушн-дизайн.">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root{--paper:#efe3c8;--ink:#0d0a07;--ink2:#4a3b2a;--red:#c8321f;--teal:#3f8f86;--gold:#e2b23a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden;color:var(--ink)}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:'PT Serif',serif;transform-origin:center}
+  #world{position:absolute;inset:0}
+  .scene{position:absolute;inset:0;overflow:hidden}
+  .inner{position:absolute;inset:0;overflow:hidden}
+  .abs{position:absolute}
+  .full{position:absolute;inset:0}
+  .ruslan{font-family:'Ruslan Display','PT Serif',serif;font-weight:400}
+  .mono{font-family:'PT Mono',monospace}
+  svg{overflow:visible}
+  .kbimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(.95)}
+  .tint{position:absolute;inset:0;mix-blend-mode:multiply}
+  .slam{position:absolute;left:0;right:0;text-align:center;font-family:'Ruslan Display';line-height:.95;white-space:nowrap;letter-spacing:2px}
+  .shadow{text-shadow:0 8px 0 rgba(0,0,0,.35)}
+  .stamp{position:absolute;border:10px solid var(--red);color:var(--red);padding:8px 34px;font-family:'Ruslan Display';font-size:96px;letter-spacing:4px;background:rgba(239,227,200,.85)}
+  .ticket{position:absolute;width:760px;height:360px;background:var(--paper);border:5px dashed var(--ink2);box-shadow:0 30px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .ticket .t1{font-family:'PT Mono';font-size:30px;letter-spacing:8px;color:var(--ink2)}
+  .ticket .t2{font-family:'Ruslan Display';font-size:104px;color:var(--red);line-height:1.1}
+  .ticket .t3{font:italic 46px 'PT Serif'}
+  .strip{position:absolute;height:460px;background:#0d0a07;display:flex;gap:26px;padding:60px 26px;align-items:center}
+  .strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:24px;background:repeating-linear-gradient(90deg,transparent 0 22px,#efe3c8 22px 50px,transparent 50px 72px)}
+  .strip::before{top:18px}.strip::after{bottom:18px}
+  .strip .fr{width:480px;height:340px;flex:none;overflow:hidden;background:#333}
+  .strip .fr img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2)}
+  .quote{font:italic 88px/1.2 'PT Serif',serif}
+  .caret{display:inline-block;width:.06em;height:.9em;background:var(--red);margin-left:4px;vertical-align:-.08em}
+  #cap{position:absolute;left:80px;right:80px;bottom:70px;text-align:center;font-family:'Ruslan Display';font-size:76px;line-height:1.05;color:#fff;
+    -webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.85),0 0 30px rgba(0,0,0,.6);pointer-events:none;transform-origin:50% 80%}
+  #cap span{display:inline-block;margin:0 .14em;opacity:.55}
+  #cap span.on{opacity:1}
+  #cap span.now{color:var(--gold)}
+  #who{position:absolute;left:56px;top:48px;display:flex;align-items:center;gap:16px;background:rgba(13,10,7,.82);color:var(--paper);padding:12px 26px 12px 18px;font:700 30px 'PT Serif';letter-spacing:3px;text-transform:uppercase}
+  #who i{width:22px;height:22px;border-radius:50%;background:var(--red)}
+  #wave{position:absolute;right:56px;top:52px;display:flex;gap:5px;align-items:center;height:56px}
+  #wave b{width:7px;background:var(--paper);border-radius:4px;opacity:.9}
+  #grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:overlay;opacity:.3;pointer-events:none;image-rendering:pixelated}
+  #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
+  #flash{position:absolute;inset:0;background:#fffaf0;pointer-events:none;opacity:0}
+  #scratches{position:absolute;inset:0;pointer-events:none}
+  #scratches i{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,250,235,.5);display:none}
+  #scratches b{position:absolute;border-radius:50%;background:rgba(0,0,0,.75);display:none}
+  #ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(900px,94vw);display:flex;gap:10px;align-items:center;background:rgba(20,15,10,.85);color:#efe3c8;padding:10px 14px;border-radius:14px;font:14px 'PT Mono',monospace;transition:opacity .4s;z-index:10}
+  #ui.hide{opacity:0}
+  #ui button{background:#efe3c8;color:#0d0a07;border:0;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer;min-height:44px}
+  #ui input{flex:1;accent-color:#c8321f}
+  #big{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:rgba(0,0,0,.35);cursor:pointer}
+  #big span{font:700 22px 'PT Mono';color:#efe3c8;background:#c8321f;padding:22px 34px;border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  body.render #ui,body.render #big{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world"></div>
+  <div id="who"><i></i><span></span></div>
+  <div id="wave"></div>
+  <div id="cap"></div>
+  <canvas id="grain" width="480" height="270"></canvas>
+  <div id="scratches"><i></i><i></i><b></b><b></b><b></b></div>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+</div>
+<div id="big"><span>▶ СМОТРЕТЬ СО ЗВУКОМ</span></div>
+<div id="ui"><button id="play">▶</button><span id="time">0:00</span><input id="scrub" type="range" min="0" max="1000" value="0"><button id="fs">⛶</button></div>
+<audio id="audio" src="assets/mix.mp3" preload="auto"></audio>
+
+<script src="assets/timing.js"></script>
+<script src="assets/vectors/doctor.js"></script>
+<script src="assets/vectors/actress.js"></script>
+<script src="assets/vectors/aimanov.js"></script>
+<script src="assets/vectors/aimanov_old.js"></script>
+<script src="assets/vectors/aimanov_b.js"></script>
+<script>
+{
+/* ======================= ДАННЫЕ ======================= */
+const LEADER = 2.6;   // отсчёт 3-2-1 до голоса
+const OUTRO = 4.6;    // финальный титр после голоса
+const TM = window.TIMING;
+const SENT = [null];  // предложения 1..56, время в секундах ролика
+TM.lines.forEach((L, li) => L.sentences.forEach(s => SENT.push({ ...s, start: s.start + LEADER, end: s.end + LEADER, speaker: L.speaker, line: li })));
+const DURATION = LEADER + TM.duration + OUTRO;
+const IMG = n => `assets/photos/${n}_hd.jpg`;
+
+/* ======================= ДВИЖОК ======================= */
+const Q = new URLSearchParams(location.search);
+const RENDER = Q.has('render');
+if (RENDER) document.body.classList.add('render');
+const world = document.getElementById('world');
+const SVGNS = 'http://www.w3.org/2000/svg';
+const scenes = [], globalAnims = [], tickers = [];
+let cur = null;
+const FLASH = [], SHAKE = [], SFX = [], NOCAP = [];
+window.SFX = SFX;
+
+function el(tag, attrs = {}, parent = null, html) {
+  const sv = tag.startsWith('svg:');
+  const n = sv ? document.createElementNS(SVGNS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+    else n.setAttribute(k, v);
+  }
+  if (html !== undefined) n.innerHTML = html;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function K(node, t0, dur, frames, o = {}) {
+  const a = node.animate(frames, { duration: Math.max(1, dur * 1000), delay: t0 * 1000, fill: 'both', easing: o.ease || 'cubic-bezier(.2,.8,.2,1)', iterations: o.iter || 1 });
+  a.pause();
+  (cur ? cur.anims : globalAnims).push(a);
+  return a;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const env = t => { const i = Math.floor((t - LEADER) * TM.envRate); return i >= 0 && i < TM.env.length ? TM.env[i] : 0; };
+const flash = (t, a = 1) => FLASH.push([t, a]);
+const shake = (t, a = 18, d = .45) => SHAKE.push([t, a, d]);
+const sfx = (t, type, g = 1) => SFX.push({ t: +t.toFixed(3), type, g });
+
+/* ---------- слова и их время ---------- */
+const norm = w => w.toLowerCase().replace(/[^а-яёa-z0-9-]/g, '');
+function words(si) {
+  const S = SENT[si];
+  if (S._w) return S._w;
+  const toks = S.text.split(/\s+/);
+  const wts = toks.map(w => norm(w).length + 1.5 + (/[,:;—]$/.test(w) ? 3 : 0) + (/[.!?…»]$/.test(w) ? 2 : 0));
+  const tot = wts.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  return S._w = toks.map((w, i) => { const t0 = S.start + acc / tot * (S.end - S.start); acc += wts[i]; return { w, t0, t1: S.start + acc / tot * (S.end - S.start) }; });
+}
+function wt(si, needle) {
+  const ws = words(si), n = norm(needle);
+  const i = ws.findIndex(x => norm(x.w).startsWith(n));
+  if (i < 0) console.warn('нет слова', si, needle);
+  return i < 0 ? SENT[si].start : ws[i].t0;
+}
+// число = начало предложения; [n,'слово'] = начало слова; [n, 0.5] = доля предложения
+function T(spec) {
+  if (typeof spec === 'number') return SENT[spec].start;
+  const [si, w] = spec;
+  return typeof w === 'string' ? wt(si, w) : SENT[si].start + w * (SENT[si].end - SENT[si].start);
+}
+
+/* ---------- элементы ---------- */
+function slam(p, text, t, o = {}) {
+  const n = el('div', { class: 'slam' + (o.shadow === false ? '' : ' shadow'), style: { top: (o.y ?? 400) + 'px', fontSize: (o.size || 200) + 'px', color: o.color || 'var(--paper)' } }, p, text);
+  if (o.stroke) Object.assign(n.style, { WebkitTextStroke: `4px ${o.stroke}`, color: 'transparent' });
+  const r = o.rot ?? 0;
+  K(n, t, o.dur || .32, [{ opacity: 0, transform: `scale(${o.from || 2.6}) rotate(${r - 6}deg)` }, { opacity: 1, transform: `scale(1) rotate(${r}deg)` }], { ease: 'cubic-bezier(.3,1.4,.5,1)' });
+  if (o.hit !== false) { shake(t + .2, o.shakeAmt || 14, .35); sfx(t + .05, 'hit', o.g || .8); }
+  return n;
+}
+const PORTRAIT = ['poster', 'actress'];   // вертикальные исходники: показываем целиком на размытом фоне
+function kbImg(p, src, t0, t1, o = {}) {
+  const box = el('div', { class: 'full' }, p);
+  let f = o.from || [1.05, 0, 0], g = o.to || [1.25, 0, 0];
+  let img;
+  if (PORTRAIT.includes(o.img) && !o.cover) {
+    const bg = el('img', { src, class: 'kbimg', alt: '', style: { filter: 'grayscale(1) blur(18px) brightness(.45) contrast(1.2)' } }, box);
+    K(bg, t0, t1 - t0, [{ transform: 'scale(1.15)' }, { transform: 'scale(1.3)' }], { ease: 'linear' });
+    img = el('img', { src, alt: '', style: { position: 'absolute', top: 0, height: '100%', left: '50%', marginLeft: '-398px', width: '796px', objectFit: 'cover', filter: 'grayscale(1) contrast(1.3)', boxShadow: '0 0 80px rgba(0,0,0,.7)' } }, box);
+    const k = x => [1 + (x[0] - 1) * .3, x[1] * .3, x[2] * .3];
+    f = k(f); g = k(g);
+  } else img = el('img', { src, class: 'kbimg', alt: '', style: { objectPosition: o.pos || '50% 35%' } }, box);
+  K(img, t0, t1 - t0, [{ transform: `scale(${f[0]}) translate(${f[1]}%,${f[2]}%)` }, { transform: `scale(${g[0]}) translate(${g[1]}%,${g[2]}%)` }], { ease: 'linear' });
+  if (o.tint) el('div', { class: 'tint', style: { background: o.tint } }, box);
+  return box;
+}
+const PAL = {
+  red: { bg: '#c8321f', f: ['#8e2215', '#4d120a', '#120504'] },
+  teal: { bg: '#5aa79d', f: ['#2c6b64', '#163a36', '#081614'] },
+  ink: { bg: '#efe3c8', f: ['#b9b09c', '#5a5246', '#0d0a07'] },
+  gold: { bg: '#e2b23a', f: ['#b0832a', '#5c3f12', '#140d03'] },
+  neg: { bg: '#0d0a07', f: ['#3a332a', '#8c8273', '#efe3c8'] },
+};
+function vector(p, name, x, y, h, t0, drawDur = .9, pal = 'ink') {
+  const V = (window.VECTORS || {})[name];
+  if (!V) return null;
+  const P = PAL[pal] || PAL.ink;
+  const w = h * V.w / V.h;
+  const svg = el('svg:svg', { viewBox: `0 0 ${V.w} ${V.h}`, width: w, height: h, style: { position: 'absolute', left: (x === 'c' ? (1920 - w) / 2 : x) + 'px', top: y + 'px' } }, p);
+  const bg = el('svg:rect', { width: V.w, height: V.h, fill: P.bg }, svg);
+  K(bg, t0, Math.max(.05, drawDur * .4), [{ opacity: 0 }, { opacity: 1 }]);
+  V.layers.forEach((L, i) => {
+    const q = el('svg:path', { d: L.d, fill: P.f[i] || L.fill, 'fill-rule': 'evenodd' }, svg);
+    K(q, t0 + drawDur * (.35 + i * .2), Math.max(.05, drawDur * .35), [{ opacity: 0 }, { opacity: 1 }]);
+  });
+  if (drawDur > .3) {
+    const g = el('svg:g', { fill: 'none', stroke: P.f[2], 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    V.outline.slice(0, 120).forEach((d, i) => {
+      const q = el('svg:path', { d, pathLength: 1, 'stroke-dasharray': 1 }, g);
+      K(q, t0 + (i / 120) * drawDur * .4, drawDur * .5, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ease: 'ease-out' });
+    });
+    K(g, t0 + drawDur, .4, [{ opacity: 1 }, { opacity: 0 }]);
+  }
+  return svg;
+}
+function rays(p, t0, t1, color, n = 24, cx = 960, cy = 540) {
+  const svg = el('svg:svg', { viewBox: '-1000 -1000 2000 2000', width: 2800, height: 2800, style: { position: 'absolute', left: cx - 1400 + 'px', top: cy - 1400 + 'px' } }, p);
+  const g = el('svg:g', {}, svg);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n; el('svg:path', { d: `M0 0L${Math.cos(a) * 1500} ${Math.sin(a) * 1500}L${Math.cos(b) * 1500} ${Math.sin(b) * 1500}Z`, fill: color }, g); }
+  K(g, t0, t1 - t0, [{ transform: 'rotate(0)' }, { transform: 'rotate(50deg)' }], { ease: 'linear' });
+}
+function confetti(p, t, n = 80, seed = 3) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const c = el('div', { class: 'abs', style: { left: '960px', top: '540px', width: 16 + r() * 18 + 'px', height: 8 + r() * 12 + 'px', background: ['#c8321f', '#3f8f86', '#e2b23a', '#efe3c8'][i % 4] } }, p);
+    const a = r() * Math.PI * 2, R = 500 + r() * 800, dx = Math.cos(a) * R, dy = Math.sin(a) * R * .7;
+    K(c, t + r() * .15, 2.2, [{ opacity: 0, transform: 'translate(0,0)' }, { opacity: 1, transform: `translate(${dx * .7}px,${dy * .7 - 140}px) rotate(${r() * 500}deg)`, offset: .3 }, { opacity: 0, transform: `translate(${dx}px,${dy + 600}px) rotate(${r() * 900}deg)` }], { ease: 'cubic-bezier(.1,.7,.4,1)' });
+  }
+  sfx(t, 'pop', .7);
+}
+function notes(p, t0, t1, n = 18, seed = 7) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const q = el('div', { class: 'abs', style: { left: r() * 1800 + 'px', top: '1120px', fontSize: 80 + r() * 90 + 'px', color: r() > .5 ? 'var(--gold)' : 'var(--paper)' } }, p, r() > .5 ? '♪' : '♫');
+    K(q, t0 + r() * Math.max(.1, t1 - t0 - 1), 1.8, [{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: `translateY(-1200px) rotate(${(r() - .5) * 90}deg)` }], { ease: 'ease-out' });
+  }
+}
+function stamp(p, text, t, x, y, rot = -7, size = 96) {
+  const n = el('div', { class: 'stamp', style: { left: x + 'px', top: y + 'px', fontSize: size + 'px' } }, p, text);
+  K(n, t, .28, [{ opacity: 0, transform: `rotate(${rot - 12}deg) scale(2.8)` }, { opacity: 1, transform: `rotate(${rot}deg) scale(1)` }], { ease: 'cubic-bezier(.5,0,.3,1.4)' });
+  shake(t + .2, 16); sfx(t + .1, 'hit', .9);
+  return n;
+}
+function drawPath(p, d, t0, dur, attrs = {}) {
+  const q = el('svg:path', { d, pathLength: 1, 'stroke-dasharray': 1, fill: 'none', ...attrs }, p);
+  K(q, t0, dur, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ease: 'ease-out' });
+  return q;
+}
+const MTN = 'M0 720L120 580L210 630L330 440L420 530L560 360L690 510L820 410L960 290L1080 430L1200 340L1330 480L1460 380L1600 530L1740 450L1920 570L1920 1080L0 1080Z';
+const MTN2 = 'M0 820L160 700L300 760L470 640L620 740L780 660L930 720L1100 610L1260 720L1420 650L1600 740L1760 680L1920 760L1920 1080L0 1080Z';
+function mountains(p, t0, fast = .6) {
+  const svg = el('svg:svg', { viewBox: '0 0 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, p);
+  const b = el('svg:path', { d: MTN, fill: '#cdbb98' }, svg);
+  K(b, t0 + fast * .6, fast * .6, [{ opacity: 0 }, { opacity: 1 }]);
+  drawPath(svg, MTN, t0, fast, { stroke: '#0d0a07', 'stroke-width': 6 });
+  [[330, 440], [560, 360], [960, 290], [1200, 340], [1460, 380]].forEach(([x, y]) => el('svg:path', { d: `M${x} ${y}L${x - 46} ${y + 58}L${x - 18} ${y + 44}L${x} ${y + 66}L${x + 22} ${y + 42}L${x + 50} ${y + 60}Z`, fill: '#fffaf0' }, svg));
+  const f = el('svg:path', { d: MTN2, fill: '#8f7a5a' }, svg);
+  K(f, t0 + fast * .5, fast, [{ transform: 'translateY(300px)' }, { transform: 'none' }]);
+}
+function lower(p, name, role, t) {
+  const n = el('div', { class: 'abs', style: { left: '90px', top: '640px', display: 'flex' } }, p);
+  el('div', { style: { width: '18px', background: 'var(--red)' } }, n);
+  el('div', { style: { background: 'var(--ink)', color: 'var(--paper)', padding: '18px 36px' } }, n, `<div class="ruslan" style="font-size:60px;letter-spacing:2px">${name}</div><div style="font:italic 32px 'PT Serif';opacity:.85">${role}</div>`);
+  K(n, t, .35, [{ opacity: 0, transform: 'translateX(-800px)' }, { opacity: 1, transform: 'none' }]);
+  sfx(t - .05, 'whoosh', .5);
+}
+
+/* ---------- переходы ---------- */
+function transition(sc, t, kind) {
+  const n = sc.inner;
+  if (kind === 'punch') { K(n, t, .32, [{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], { ease: 'cubic-bezier(.1,.9,.2,1)' }); shake(t + .02, 22, .4); sfx(t, 'hit', .7); }
+  else if (kind === 'whip' || kind === 'whipL') { const s = kind === 'whip' ? '' : '-'; K(n, t, .26, [{ transform: `translateX(${s}55%)`, filter: 'blur(28px)' }, { transform: 'translateX(0)', filter: 'blur(0)' }], { ease: 'cubic-bezier(.2,.9,.2,1)' }); sfx(t - .08, 'whoosh', .8); }
+  else if (kind === 'up') { K(n, t, .28, [{ transform: 'translateY(70%)', filter: 'blur(20px)' }, { transform: 'none', filter: 'blur(0)' }], { ease: 'cubic-bezier(.2,.9,.2,1)' }); sfx(t - .08, 'whoosh', .7); }
+  else if (kind === 'flash') { flash(t, 1); sfx(t, 'shutter', .8); }
+  else if (kind === 'glitch') {
+    K(n, t, .34, [{ transform: 'translate(-40px,8px) skewX(-8deg)', filter: 'contrast(2) hue-rotate(90deg)' }, { transform: 'translate(30px,-6px)', filter: 'invert(1)', offset: .3 }, { transform: 'translate(-14px,0) skewX(5deg)', filter: 'contrast(1.6)', offset: .6 }, { transform: 'none', filter: 'none' }], { ease: 'steps(5,end)' });
+    sfx(t, 'glitch', .7);
+  }
+  else if (kind === 'zoom') { K(n, t, .4, [{ transform: 'scale(.6)', filter: 'blur(14px)' }, { transform: 'scale(1)', filter: 'blur(0)' }], { ease: 'cubic-bezier(.2,.9,.2,1)' }); sfx(t - .05, 'whoosh', .6); }
+}
+
+/* ======================= ТИПЫ КАДРОВ ======================= */
+const SHOT = {
+  leader(sc, t0, t1) {
+    sc.n.style.background = '#0d0a07';
+    const svg = el('svg:svg', { viewBox: '-960 -540 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, sc.inner);
+    el('svg:circle', { r: 380, fill: 'none', stroke: '#efe3c8', 'stroke-width': 8 }, svg);
+    el('svg:line', { x1: -960, x2: 960, stroke: '#efe3c8', 'stroke-width': 3, opacity: .5 }, svg);
+    el('svg:line', { y1: -540, y2: 540, stroke: '#efe3c8', 'stroke-width': 3, opacity: .5 }, svg);
+    const h = el('svg:path', { d: 'M0 0L0 -700A700 700 0 0 1 260 -650Z', fill: 'rgba(239,227,200,.3)' }, svg);
+    K(h, t0 + .1, .8, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { ease: 'linear', iter: 3 });
+    ['3', '2', '1'].forEach((d, i) => {
+      const n = el('div', { class: 'full ruslan', style: { display: 'grid', placeItems: 'center', fontSize: '460px', color: '#efe3c8' } }, sc.inner, d);
+      const s = t0 + .1 + i * .8;
+      K(n, s, .8, [{ opacity: 1, transform: 'scale(1.3)' }, { opacity: 1, transform: 'scale(1)', offset: .25 }, { opacity: 1, offset: .97 }, { opacity: 0 }], { ease: 'ease-out' });
+      sfx(s, 'beep', .5); shake(s + .02, 8, .2);
+    });
+    // цифры видны только в своё время
+    tickers.push(t => { const k = Math.floor((t - t0 - .1) / .8); [...sc.inner.querySelectorAll('.ruslan')].forEach((n, i) => n.style.display = i === k ? 'grid' : 'none'); });
+    flash(t1 - .02, 1);
+  },
+  mic(sc, t0, t1, o) {
+    sc.n.style.background = '#16100a';
+    rays(sc.inner, t0, t1, 'rgba(226,178,58,.07)', 18);
+    const svg = el('svg:svg', { viewBox: '0 0 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, sc.inner);
+    const ink = { stroke: '#efe3c8', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    const cx = o.word ? 460 : 960;
+    drawPath(svg, `M${cx - 100} 190h200a60 60 0 0 1 60 60v300a60 60 0 0 1-60 60h-200a60 60 0 0 1-60-60v-300a60 60 0 0 1 60-60Z`, t0, .5, ink);
+    for (let i = 0; i < 9; i++) drawPath(svg, `M${cx - 130} ${262 + i * 32}H${cx + 130}`, t0 + .15 + i * .03, .25, { ...ink, 'stroke-width': 5, opacity: .7 });
+    drawPath(svg, `M${cx - 200} 410v40a200 200 0 0 0 400 0v-40`, t0 + .2, .4, ink);
+    drawPath(svg, `M${cx} 650V900M${cx - 140} 920H${cx + 140}`, t0 + .3, .4, ink);
+    const bars = [];
+    for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) {
+      const side = i ? 1 : -1;
+      bars.push(el('svg:path', { d: `M${cx + side * (330 + k * 70)} 270q${side * 60} 150 0 300`, fill: 'none', stroke: '#e2b23a', 'stroke-width': 8, 'stroke-linecap': 'round' }, svg));
+    }
+    tickers.push(t => { const e = env(t); bars.forEach((b, i) => b.setAttribute('opacity', clamp(e * 1.6 - (i % 3) * .3).toFixed(2))); });
+    const lamp = el('div', { class: 'abs ruslan', style: { right: '120px', bottom: '120px', padding: '14px 34px', fontSize: '64px', letterSpacing: '6px', color: '#ffdfb0', background: '#c8321f', boxShadow: '0 0 60px rgba(255,80,40,.7)', border: '4px solid #ffcf9a' } }, sc.inner, 'В ЭФИРЕ');
+    tickers.push(t => { lamp.style.opacity = (Math.floor(t * 2.5) % 2) ? 1 : .55; });
+    if (o.word) { const s = slam(sc.inner, o.word, T(o.at), { y: 330, size: o.size || 150, color: 'var(--gold)' }); Object.assign(s.style, { left: '820px', textAlign: 'left' }); NOCAP.push([t0, t1]); }
+  },
+  kb(sc, t0, t1, o) {
+    kbImg(sc.inner, IMG(o.img), t0, t1, o);
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: o.wy ?? 380, size: o.size || 190, color: o.wc || 'var(--paper)' });
+    if (o.stamp) stamp(sc.inner, o.stamp, T(o.stampAt), o.sx ?? 560, o.sy ?? 700, -6, o.ss || 96);
+    if (o.lower) lower(sc.inner, o.lower[0], o.lower[1], t0 + .25);
+  },
+  vec(sc, t0, t1, o) {
+    sc.n.style.background = PAL[o.pal || 'ink'].bg;
+    const box = el('div', { class: 'full', style: { transformOrigin: o.origin || '50% 50%' } }, sc.inner);
+    vector(box, o.name, 'c', 0, 1080, t0, o.draw ?? .9, o.pal || 'ink');
+    K(box, t0, t1 - t0, [{ transform: `scale(${o.from || 1})` }, { transform: `scale(${o.to || 1.15})` }], { ease: 'linear' });
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: o.wy ?? 760, size: o.size || 150, color: o.wc || 'var(--paper)' });
+    if (o.lower) lower(sc.inner, o.lower[0], o.lower[1], t0 + .3);
+  },
+  type(sc, t0, t1, o) {
+    sc.n.style.background = o.bg || 'var(--red)';
+    if (o.rays !== false) rays(sc.inner, t0, t1, o.rc || 'rgba(0,0,0,.08)', 22);
+    const n = o.lines.length;
+    o.lines.forEach((L, i) => {
+      const [txt, at, c, sz] = L;
+      const size = sz || o.size || 200;
+      const y = 540 - (n * size * 1.02) / 2 + i * size * 1.02 - 30;
+      const ta = at == null ? t0 + .02 + i * .18 : T(at);
+      if (o.echo) slam(sc.inner, txt, ta + .06, { y: y + 16, size, stroke: 'rgba(0,0,0,.4)', hit: false, shadow: false });
+      slam(sc.inner, txt, ta, { y, size, color: c || o.color || 'var(--paper)', rot: o.rot ?? (i % 2 ? 2 : -2) });
+    });
+    if (o.confetti) confetti(sc.inner, T(o.confetti));
+    if (o.notes) notes(sc.inner, t0, t1);
+    NOCAP.push([t0, t1]);
+  },
+  split(sc, t0, t1, o) {
+    sc.n.style.background = '#0d0a07';
+    const n = o.panels.length, w = 1920 / n;
+    o.panels.forEach((P, i) => {
+      const box = el('div', { class: 'abs', style: { left: i * w + 'px', top: 0, width: w - (i < n - 1 ? 10 : 0) + 'px', height: '1080px', overflow: 'hidden', background: PAL[P.pal || 'ink'].bg } }, sc.inner);
+      const ta = P.at ? T(P.at) - .05 : t0 + i * .2;
+      if (P.img) { const im = el('img', { src: IMG(P.img), class: 'kbimg', alt: '', style: { objectPosition: P.pos || '50% 35%' } }, box); K(im, ta, t1 - ta + .1, [{ transform: 'scale(1.25)' }, { transform: 'scale(1.05)' }], { ease: 'linear' }); }
+      if (P.vec) { const V = window.VECTORS[P.vec]; vector(box, P.vec, (w - 1080 * V.w / V.h) / 2, 0, 1080, ta, .5, P.pal || 'ink'); }
+      if (P.label) { const l = el('div', { class: 'slam shadow', style: { top: '820px', fontSize: '96px', color: 'var(--paper)', WebkitTextStroke: '3px #000', paintOrder: 'stroke fill' } }, box, P.label); K(l, ta + .1, .25, [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }]); }
+      const tin = i === 0 ? t0 : ta;
+      K(box, tin, .3, [{ transform: `translateY(${i % 2 ? '' : '-'}100%)` }, { transform: 'none' }], { ease: 'cubic-bezier(.2,.9,.2,1)' });
+      sfx(tin - .05, 'whoosh', .6); shake(tin + .22, 10, .25);
+    });
+    NOCAP.push([t0, t1]);
+  },
+  grid(sc, t0, t1, o) {
+    sc.n.style.background = '#0d0a07';
+    const r = rng(11);
+    o.items.forEach((src, i) => {
+      const col = i % 3, row = Math.floor(i / 3);
+      const box = el('div', { class: 'abs', style: { left: col * 640 + 6 + 'px', top: row * 540 + 6 + 'px', width: '628px', height: '528px', overflow: 'hidden', background: '#222' } }, sc.inner);
+      el('img', { src, class: 'kbimg', alt: '', style: { objectPosition: '50% 30%' } }, box);
+      const ta = t0 + i * Math.min(.32, (t1 - t0 - .4) / o.items.length);
+      K(box, ta, .22, [{ opacity: 0, transform: `scale(1.6) rotate(${(r() - .5) * 20}deg)` }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.2,.9,.3,1.2)' });
+      sfx(ta, 'tick', .6);
+    });
+  },
+  strip(sc, t0, t1, o) {
+    sc.n.style.background = o.bg || 'var(--teal)';
+    rays(sc.inner, t0, t1, 'rgba(239,227,200,.08)', 20);
+    const s = el('div', { class: 'strip', style: { top: '330px', left: '1920px', transform: 'rotate(-4deg)' } }, sc.inner);
+    const fr = ['poster', 'aimanov1', 'actress', 'aimanov3', 'aimanov2'];
+    for (let i = 0; i < 14; i++) { const f = el('div', { class: 'fr' }, s); el('img', { src: IMG(fr[i % fr.length]), alt: '' }, f); }
+    K(s, t0, t1 - t0, [{ transform: 'rotate(-4deg) translateX(0)' }, { transform: `rotate(-4deg) translateX(-${Math.min(7000, (t1 - t0) * 2600)}px)` }], { ease: 'cubic-bezier(.3,.1,.7,.9)' });
+    sfx(t0, 'whoosh', 1);
+    if (o.notes) notes(sc.inner, t0, t1, 14);
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: 70, size: o.size || 150, color: 'var(--paper)' });
+  },
+  mountains(sc, t0, t1, o) {
+    sc.n.style.background = '#e9dcc0';
+    const sun = el('div', { class: 'abs', style: { left: '820px', top: '150px', width: '300px', height: '300px', borderRadius: '50%', background: 'var(--gold)', boxShadow: '0 0 140px rgba(226,178,58,.9)' } }, sc.inner);
+    if (o.sunRise) { const ts = T(o.sunRise); rays(sc.inner, ts, t1, 'rgba(226,178,58,.25)', 26, 970, 300); K(sun, ts, .9, [{ transform: 'translateY(420px) scale(.8)' }, { transform: 'none' }], { ease: 'cubic-bezier(.2,.9,.2,1.2)' }); flash(ts + .1, .6); sc.inner.appendChild(sun); }
+    mountains(sc.inner, t0, o.fast || .6);
+    if (o.cloud) {
+      const c = el('div', { class: 'abs', style: { left: '700px', top: '200px', width: '560px', height: '190px', borderRadius: '120px', background: '#f6efdc', boxShadow: '120px -50px 0 -10px #f6efdc,-110px -20px 0 -30px #f6efdc' } }, sc.inner);
+      K(c, t0, t1 - t0, [{ transform: 'translateX(-40px)' }, { transform: 'translateX(60px)' }], { ease: 'linear' });
+      const clock = el('div', { class: 'abs mono', style: { left: '120px', top: '150px', fontSize: '80px', color: 'var(--red)' } }, sc.inner);
+      tickers.push(t => { const m = Math.floor(clamp(t - t0, 0, 9) * 160); clock.textContent = `${11 + Math.floor(m / 3600)}:${String(Math.floor(m / 60) % 60).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
+    }
+    if (o.stamp) stamp(sc.inner, o.stamp, T(o.stampAt), 560, 120, -4, 110);
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: o.wy ?? 120, size: o.size || 170, color: o.wc || 'var(--ink)', shadow: false });
+  },
+  counter(sc, t0, t1) {
+    sc.n.style.background = 'var(--red)';
+    rays(sc.inner, t0, t1, 'rgba(0,0,0,.1)', 26);
+    const n = el('div', { class: 'slam', style: { top: '120px', fontSize: '560px', color: 'var(--paper)' } }, sc.inner, '0');
+    const l = el('div', { class: 'slam', style: { top: '720px', fontSize: '120px', color: 'var(--ink)' } }, sc.inner, 'ЛЕТ');
+    K(l, t0 + .5, .25, [{ opacity: 0, transform: 'scale(2)' }, { opacity: 1, transform: 'none' }]);
+    tickers.push(t => { n.textContent = Math.round(17 * clamp((t - t0) / .75) ** .5); });
+    for (let i = 0; i < 9; i++) sfx(t0 + i * .085, 'tick', .5);
+    shake(t0 + .78, 24); sfx(t0 + .76, 'hit', 1);
+    NOCAP.push([t0, t1]);
+  },
+  curtain(sc, t0, t1, o) {
+    sc.n.style.background = '#120b06';
+    const spot = el('div', { class: 'full', style: { background: 'radial-gradient(ellipse 30% 58% at 50% 55%,rgba(255,236,190,.6),rgba(0,0,0,0) 70%)' } }, sc.inner);
+    K(spot, t0 + .3, .5, [{ opacity: 0 }, { opacity: 1 }]);
+    if (o.vec) { const box = el('div', { class: 'full' }, sc.inner); vector(box, o.vec, 'c', 160, 880, t0 + .35, .8, o.pal || 'ink'); K(box, t0, t1 - t0, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { ease: 'linear' }); }
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: 40, size: o.size || 120, color: 'var(--gold)' });
+    for (const side of [-1, 1]) {
+      const c = el('div', { class: 'abs', style: { top: 0, bottom: 0, width: '980px', [side < 0 ? 'left' : 'right']: 0, background: 'repeating-linear-gradient(90deg,#6e1d15 0 50px,#8a2a1e 50px 90px,#5a160f 90px 120px)' } }, sc.inner);
+      K(c, t0, .9, [{ transform: 'none' }, { transform: `translateX(${side * 960}px)` }], { ease: 'cubic-bezier(.6,0,.3,1)' });
+    }
+    sfx(t0, 'whoosh', .9);
+  },
+  clap(sc, t0, t1, o) {
+    sc.n.style.background = '#e9dcc0';
+    const cb = el('div', { class: 'abs', style: { left: '460px', top: '120px', width: '1000px' } }, sc.inner);
+    const top = el('div', { style: { height: '110px', background: 'repeating-linear-gradient(-45deg,#0d0a07 0 70px,#efe3c8 70px 140px)', transformOrigin: '0 100%', border: '6px solid #0d0a07' } }, cb);
+    el('div', { class: 'mono', style: { background: '#0d0a07', color: '#efe3c8', padding: '36px 50px', fontSize: '56px', lineHeight: 1.45 } }, cb, 'НАШ МИЛЫЙ ДОКТОР<br>РЕЖ. Ш. АЙМАНОВ<br>КАДР 17 · ДУБЛЬ 3');
+    K(cb, t0, .3, [{ transform: 'translateY(-900px) rotate(-10deg)' }, { transform: 'none' }], { ease: 'cubic-bezier(.2,.9,.3,1.1)' });
+    const tc = T(o.clapAt);
+    K(top, t0, tc - t0 + .08, [{ transform: 'rotate(-30deg)' }, { transform: 'rotate(-30deg)', offset: .85 }, { transform: 'rotate(0)' }], { ease: 'ease-in' });
+    sfx(tc + .06, 'clap', 1); flash(tc + .07, .7); shake(tc + .08, 26);
+    slam(sc.inner, 'МОТОР!', tc + .15, { y: 760, size: 170, color: 'var(--red)', shadow: false, hit: false });
+    sfx(t0 - .05, 'whoosh', .7);
+    NOCAP.push([t0, t1]);
+  },
+  montage(sc, t0, t1, o) {
+    sc.n.style.background = '#0d0a07';
+    const step = (t1 - t0) / o.items.length;
+    o.items.forEach((src, i) => {
+      const box = el('div', { class: 'full' }, sc.inner);
+      el('img', { src, class: 'kbimg', alt: '', style: { objectPosition: '50% 30%' } }, box);
+      const s = t0 + i * step, a = (s - t0) / (t1 - t0), b = (s + step - t0) / (t1 - t0);
+      K(box, t0, t1 - t0, [{ visibility: 'hidden', transform: 'scale(1.5)', offset: 0 }, { visibility: 'hidden', transform: 'scale(1.5)', offset: a }, { visibility: 'visible', transform: 'scale(1.5)', offset: a }, { visibility: 'visible', transform: 'scale(1.1)', offset: b }, { visibility: 'hidden', transform: 'scale(1.1)', offset: Math.min(1, b + .0001) }, { visibility: 'hidden', transform: 'scale(1.1)', offset: 1 }], { ease: 'linear' });
+      sfx(s, 'tick', .7); if (i % 2 === 0) flash(s, .45); shake(s + .02, 10, .2);
+    });
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: 380, size: o.size || 150, color: 'var(--gold)' });
+  },
+  ticket(sc, t0, t1, o) {
+    sc.n.style.background = '#1d150d';
+    const bg = el('img', { src: IMG('poster'), class: 'kbimg', alt: '', style: { filter: 'grayscale(1) blur(10px) brightness(.45)' } }, sc.inner);
+    K(bg, t0, t1 - t0, [{ transform: 'scale(1.1)' }, { transform: 'scale(1.3)' }], { ease: 'linear' });
+    slam(sc.inner, 'ПРЕМЬЕРА', t0 + .05, { y: 80, size: 140, color: 'var(--paper)', hit: false });
+    o.tickets.forEach(([a, b, c, at], i) => {
+      const n = el('div', { class: 'ticket', style: { left: (o.tickets.length > 1 ? 160 + i * 860 : 580) + 'px', top: '380px' } }, sc.inner);
+      el('div', { class: 't1' }, n, a); el('div', { class: 't2' }, n, b); el('div', { class: 't3' }, n, c);
+      const ta = at === null ? t0 - 1 : T(at), rot = i ? 4 : -4;
+      K(n, ta, .35, [{ opacity: 0, transform: `translateY(700px) rotate(${rot * 5}deg)` }, { opacity: 1, transform: `rotate(${rot}deg)` }], { ease: 'cubic-bezier(.3,1.3,.5,1)' });
+      if (at !== null) { sfx(ta, 'whoosh', .7); shake(ta + .3, 14); sfx(ta + .28, 'hit', .7); }
+    });
+  },
+  quote(sc, t0, t1, o) {
+    sc.n.style.background = 'var(--paper)';
+    if (o.vec) { const box = el('div', { class: 'full', style: { opacity: .22 } }, sc.inner); vector(box, o.vec, 'c', 0, 1080, t0, 0, 'ink'); K(box, t0, t1 - t0, [{ transform: 'scale(1.1)' }, { transform: 'scale(1.25)' }], { ease: 'linear' }); }
+    const ts = t0 + .05, n = el('div', { class: 'abs quote', style: { left: '160px', right: '160px', top: (o.y ?? 300) + 'px', textAlign: 'center', fontSize: (o.size || 88) + 'px' } }, sc.inner);
+    const cps = o.text.length / Math.max(.5, (t1 - ts) * .8);
+    tickers.push(t => { const k = Math.floor(clamp((t - ts) * cps, 0, o.text.length)); n.innerHTML = o.text.slice(0, k).replace(/\n/g, '<br>') + '<span class="caret"></span>'; });
+    for (let i = 0; i < o.text.length; i += 3) sfx(ts + i / cps, 'type', .35);
+    NOCAP.push([t0, t1]);
+  },
+  phone(sc, t0, t1, o) {
+    sc.n.style.background = 'var(--teal)';
+    const svg = el('svg:svg', { viewBox: '0 0 400 300', width: 760, height: 570, style: { position: 'absolute', left: '580px', top: '120px' } }, sc.inner);
+    el('svg:path', { d: 'M60 120c0-60 280-60 280 0l-10 30c-10 20-50 10-60-10l-10-20h-120l-10 20c-10 20-50 30-60 10Z', fill: '#0d0a07' }, svg);
+    el('svg:path', { d: 'M110 150h180l40 120h-260Z', fill: '#0d0a07' }, svg);
+    el('svg:circle', { cx: 200, cy: 215, r: 38, fill: '#efe3c8' }, svg);
+    el('svg:circle', { cx: 200, cy: 215, r: 14, fill: '#0d0a07' }, svg);
+    K(svg, t0, .09, [{ transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }], { iter: Math.max(1, Math.floor((t1 - t0) / .09)), ease: 'linear' });
+    sfx(t0, 'ring', .45);
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: 760, size: o.size || 160, color: 'var(--paper)' });
+    NOCAP.push([t0, t1]);
+  },
+  apples(sc, t0, t1, o) {
+    sc.n.style.background = '#efe3c8';
+    const r = rng(9);
+    for (let i = 0; i < 26; i++) {
+      const a = el('div', { class: 'abs', style: { left: r() * 1840 + 'px', top: '-200px', width: 90 + r() * 60 + 'px', height: 90 + r() * 60 + 'px', borderRadius: '50%', background: r() > .3 ? 'var(--red)' : 'var(--gold)', boxShadow: 'inset -14px -14px 0 rgba(0,0,0,.18)' } }, sc.inner);
+      K(a, t0 + r() * (t1 - t0) * .6, 1.2, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(1450px) rotate(${r() * 400}deg)` }], { ease: 'cubic-bezier(.5,0,.9,.6)' });
+    }
+    if (o.word) slam(sc.inner, o.word, T(o.at), { y: 380, size: 220, color: 'var(--ink)', shadow: false });
+    NOCAP.push([t0, t1]);
+  },
+  title(sc, t0, t1, o) {
+    sc.n.style.background = 'var(--paper)';
+    rays(sc.inner, t0, t1, 'rgba(63,143,134,.2)', 24);
+    const band = el('div', { class: 'abs', style: { left: 0, right: 0, top: '640px', height: '160px', background: 'var(--teal)' } }, sc.inner);
+    K(band, t0, .3, [{ transform: 'scaleX(0)' }, { transform: 'none' }]);
+    const a1 = o.end ? t0 + .15 : T(o.a1), a2 = o.end ? t0 + .55 : T(o.a2);
+    slam(sc.inner, o.l1 || 'НАШ МИЛЫЙ', a1, { y: 200, size: 200, color: 'var(--ink)', shadow: false });
+    slam(sc.inner, o.l2 || 'ДОКТОР', a2, { y: 420, size: 230, color: 'var(--red)', shadow: false });
+    const sub = el('div', { class: 'abs mono', style: { left: 0, right: 0, top: '685px', textAlign: 'center', fontSize: '60px', letterSpacing: '18px', color: 'var(--paper)' } }, sc.inner, o.sub || 'КАЗАХФИЛЬМ · 1957');
+    K(sub, a2 + .3, .3, [{ opacity: 0 }, { opacity: 1 }]);
+    if (o.disc) { const d = el('div', { class: 'abs', style: { left: 0, right: 0, top: '900px', textAlign: 'center', font: "italic 36px 'PT Serif'", color: 'var(--ink2)' } }, sc.inner, o.disc); K(d, a2 + .8, .6, [{ opacity: 0 }, { opacity: 1 }]); }
+    if (o.end) K(sc.n, t1 - 1.2, 1.2, [{ clipPath: 'circle(120% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }], { ease: 'ease-in' });
+    NOCAP.push([t0, t1]);
+  },
+};
+
+/* ======================= СЦЕНАРИЙ МОНТАЖА =======================
+   [начало, тип кадра, параметры, переход]. Начало: номер предложения 1–56,
+   [номер,'слово'] или [номер, доля 0–1]. Кадр длится до начала следующего. */
+const A = 'aimanov', AO = 'aimanov_old', AB = 'aimanov_b';
+const EDIT = [
+  [0, 'leader', {}],
+  // 1. Ведущий
+  [1, 'mic', {}, 'flash'],
+  [2, 'kb', { img: 'poster', pos: '50% 20%', from: [1.6, 0, 8], to: [1.3, 0, 4] }, 'punch'],
+  [[2, 'киностудии'], 'type', { bg: 'var(--teal)', lines: [['КАЗАХ', [2, 'казахфильм']], ['ФИЛЬМ', [2, 0.9], 'var(--gold)']] }, 'whip'],
+  [3, 'title', { a1: [3, 'музыкальная'], a2: [3, 'доктор'] }, 'zoom'],
+  [4, 'vec', { name: A, pal: 'red', draw: 1, from: 1.05, to: 1.2 }, 'glitch'],
+  [[4, 'шакен'], 'kb', { img: 'aimanov1', pos: '50% 40%', from: [1.25, 0, 2], to: [1.05, 0, 0], word: 'ШАКЕН АЙМАНОВ', at: [4, 'шакен'], wy: 760, size: 130, wc: 'var(--gold)' }, 'punch'],
+  [5, 'mic', {}, 'punch'],
+  // 2. Айманов
+  [6, 'kb', { img: 'aimanov3', pos: '50% 40%', from: [1.5, 0, 4], to: [1.2, 0, 0] }, 'flash'],
+  [7, 'kb', { img: 'aimanov2', pos: '50% 35%', from: [1.05, 0, 0], to: [1.2, -2, 2], stamp: 'ГОСТЬ СТУДИИ', stampAt: [7, 0.15], sx: 520, sy: 120, ss: 88 }, 'whip'],
+  // 3. Ведущий
+  [8, 'type', { bg: '#0d0a07', lines: [['СЮЖЕТ', [8, 'сюжете'], 'var(--paper)', 260]], rays: false }, 'glitch'],
+  [9, 'strip', { word: 'О ЧЁМ КАРТИНА?', at: [9, 'картина'] }, 'whip'],
+  // 4. Айманов: сюжет
+  [10, 'kb', { img: 'poster', pos: '50% 30%', from: [1.1, 0, 0], to: [1.4, 3, 6], word: 'ПРОСТАЯ И ДОБРАЯ', at: [10, 'простая'], wy: 120, size: 110 }, 'flash'],
+  [11, 'mountains', { stamp: 'САНАТОРИЙ', stampAt: [11, 'санаторий'], fast: .5 }, 'up'],
+  [12, 'counter', {}, 'punch'],
+  [[12, 'врач'], 'vec', { name: 'doctor', pal: 'ink', draw: .9, lower: ['ДОКТОР ЛАВРОВ', 'герой фильма'], from: 1, to: 1.12 }, 'whip'],
+  [13, 'vec', { name: 'doctor', pal: 'gold', draw: 0, from: 1.9, to: 1.6, origin: '58% 26%', word: 'СКРОМНЫЙ', at: [13, 'скромный'], wy: 800, size: 150 }, 'flash'],
+  [14, 'type', { bg: 'var(--red)', lines: [['ЮБИЛЕЙ!', [14, 'юбилей'], 'var(--gold)', 280]], confetti: [14, 'юбилей'], echo: true }, 'punch'],
+  [15, 'grid', { items: ['poster', 'aimanov1', 'actress', 'aimanov3', 'poster', 'aimanov2'].map(IMG) }, 'cut'],
+  [16, 'kb', { img: 'actress', pos: '50% 30%', from: [1.1, 0, 0], to: [1.3, 0, 3], word: 'АРТИСТЫ!', at: [16, 'артистов'], wc: 'var(--gold)' }, 'whip'],
+  [[16, 'эстрадные'], 'type', { bg: 'var(--teal)', lines: [['ЭСТРАДА', [16, 'эстрадные']], ['ОПЕРА', [16, 'оперные'], 'var(--gold)'], ['МУЗЫКАНТЫ', [16, 'музыканты'], '#0d0a07']], size: 180, notes: true }, 'punch'],
+  [17, 'kb', { img: 'poster', pos: '50% 60%', from: [1.05, 0, 0], to: [1.25, 0, -4], stamp: 'СЮРПРИЗ!', stampAt: [17, 'сюрприз'], sx: 600, sy: 420, ss: 130 }, 'flash'],
+  // 5. Ведущий
+  [18, 'mic', { word: 'ФИЛЬМ-<br>КОНЦЕРТ?', at: [18, 'фильм'], size: 130 }, 'glitch'],
+  // 6. Айманов: комедия-ревю
+  [19, 'type', { bg: 'var(--red)', lines: [['КОМЕДИЯ', [19, 'комедией']], ['-РЕВЮ', [19, 0.72], 'var(--gold)']], size: 230, notes: true, echo: true }, 'punch'],
+  [20, 'split', { panels: [{ img: 'poster', label: 'СЮЖЕТ', at: [20, 'сюжет'] }, { vec: 'doctor', label: 'ГЕРОИ', at: [20, 'герои'] }, { img: 'actress', label: 'СМЕХ', at: [20, 'смешные'] }] }, 'cut'],
+  [21, 'strip', { notes: true, bg: 'var(--red)', word: 'НОМЕРА!', at: [21, 'номера'] }, 'whip'],
+  [22, 'kb', { img: 'aimanov2', pos: '50% 35%', from: [1.05, 0, 0], to: [1.25, 2, 2] }, 'flash'],
+  [[22, 'большой'], 'type', { bg: 'var(--gold)', rc: 'rgba(200,50,31,.15)', lines: [['БОЛЬШОЙ', [22, 'большой'], 'var(--red)'], ['ПРАЗДНИК', [22, 'праздник'], '#0d0a07']], confetti: [22, 'праздник'] }, 'punch'],
+  // 7. Ведущий
+  [23, 'vec', { name: 'doctor', pal: 'red', draw: 0, from: 1.8, to: 1.5, origin: '58% 26%', word: 'ПОЧЕМУ ВРАЧ?', at: [23, 'врач'], wy: 800, size: 140, wc: 'var(--gold)' }, 'glitch'],
+  // 8. Айманов: о докторах
+  [24, 'vec', { name: 'doctor', pal: 'gold', draw: 1, from: 1.05, to: 1.2 }, 'flash'],
+  [25, 'vec', { name: 'doctor', pal: 'ink', draw: 0, from: 1.5, to: 1.8, origin: '75% 78%', word: 'ВСЮ ЖИЗНЬ — ЛЮДЯМ', at: [25, 'людям'], wy: 60, size: 110, wc: 'var(--red)' }, 'whip'],
+  [26, 'kb', { img: 'aimanov3', pos: '50% 40%', from: [1.05, 0, 0], to: [1.2, 0, 2], word: 'СПАСИБО', at: [26, 'спасибо'], wy: 100, size: 170, wc: 'var(--gold)' }, 'punch'],
+  [27, 'type', { bg: 'var(--teal)', lines: [['ПЕСНЕЙ', [27, 'песней']]], size: 260, notes: true }, 'whip'],
+  [[27, 'улыбкой'], 'kb', { img: 'actress', pos: '50% 45%', from: [1.6, 0, 2], to: [1.4, 0, 2], word: 'УЛЫБКОЙ', at: [27, 'улыбкой'], wy: 760, size: 200, wc: 'var(--gold)' }, 'punch'],
+  [[27, 'музыкой'], 'type', { bg: 'var(--red)', lines: [['МУЗЫКОЙ', [27, 'музыкой']]], size: 260, notes: true }, 'whipL'],
+  [28, 'vec', { name: AO, pal: 'neg', draw: 1, from: 1.2, to: 1.05 }, 'glitch'],
+  [29, 'quote', { text: '«Обычно мы просто\nвыздоравливаем\nи уходим»', vec: 'doctor', y: 260, size: 100 }, 'flash'],
+  // 9. Ведущий
+  [30, 'curtain', { vec: A, pal: 'ink', word: 'НА СЦЕНЕ', at: [30, 'сцене'] }, 'cut'],
+  [31, 'mic', { word: 'РЕЖИС-<br>СУРА?', at: [31, 'режиссуре'], size: 130 }, 'glitch'],
+  // 10. Айманов: театр
+  [32, 'kb', { img: 'aimanov1', pos: '50% 40%', from: [1.4, 0, 2], to: [1.15, 0, 0] }, 'punch'],
+  [33, 'curtain', { vec: AB, pal: 'gold', word: 'АКТЁРУ НАДО ВЕРИТЬ', at: [33, 'актёру'], size: 100 }, 'cut'],
+  [34, 'split', { panels: [{ vec: 'doctor', pal: 'ink', label: 'АКТЁРЫ', at: [34, 'драматические'] }, { img: 'actress', label: 'ПЕВЦЫ', at: [34, 'певцы'] }] }, 'cut'],
+  [35, 'kb', { img: 'actress', pos: '50% 30%', from: [1.05, 0, 0], to: [1.3, 0, 4], word: 'ПЕРВЫЙ РАЗ В КИНО', at: [35, 'первая'], wy: 120, size: 110 }, 'flash'],
+  [36, 'type', { bg: '#0d0a07', lines: [['СТРАШНО!', [36, 'страшно'], 'var(--red)', 260], ['РУКИ ДРОЖАТ', [36, 'руки'], 'var(--paper)', 130]], rays: false }, 'glitch'],
+  [37, 'kb', { img: 'aimanov2', pos: '50% 35%', from: [1.3, 0, 2], to: [1.1, 0, 0], word: 'ЗАБУДЬТЕ ПРО КАМЕРУ', at: [37, 'забудьте'], wy: 110, size: 100, wc: 'var(--gold)' }, 'punch'],
+  [38, 'curtain', { vec: 'actress', pal: 'ink', word: 'ПОЙТЕ!', at: [38, 'пойте'], size: 150 }, 'flash'],
+  // 11. Ведущий
+  [39, 'clap', { clapAt: [39, 'весело'] }, 'cut'],
+  // 12. Айманов: съёмки
+  [40, 'type', { bg: 'var(--gold)', lines: [['ЕЩЁ КАК!', [40, 0.1], 'var(--red)', 260]], confetti: [40, 0.2], echo: true }, 'punch'],
+  [41, 'montage', { items: ['poster', 'aimanov1', 'actress', 'aimanov3', 'aimanov2', 'poster', 'actress'].map(IMG), word: 'ХЛОПОТНО!', at: [41, 'хлопотное'] }, 'flash'],
+  [42, 'type', { bg: '#0d0a07', lines: [['ФОНОГРАММА', [42, 'фонограмма'], 'var(--paper)', 150]], rays: false }, 'glitch'],
+  [[42, 'свет'], 'type', { bg: '#fffaf0', lines: [['СВЕТ', [42, 'свет'], '#0d0a07', 300]], rc: 'rgba(226,178,58,.35)' }, 'flash'],
+  [[42, 'оркестр'], 'type', { bg: 'var(--teal)', lines: [['ОРКЕСТР', [42, 'оркестр'], 'var(--paper)', 230]], notes: true }, 'whip'],
+  [43, 'mountains', { cloud: true, word: 'ЖДЁМ СОЛНЦА…', at: [43, 'ждать'], wy: 60, size: 110 }, 'up'],
+  [44, 'mountains', { sunRise: [44, 0.05], word: 'КАКИЕ ПЕЙЗАЖИ!', at: [44, 'пейзажи'], wy: 60, size: 130, wc: 'var(--red)' }, 'flash'],
+  [45, 'mountains', { word: 'ГОРЫ', at: [45, 'горы'], wy: 60, size: 220, fast: .35 }, 'punch'],
+  [[45, 'сады'], 'type', { bg: 'var(--teal)', lines: [['САДЫ', [45, 'сады'], 'var(--paper)', 300]] }, 'whip'],
+  [[45, 'яблоки'], 'apples', { word: 'ЯБЛОКИ', at: [45, 'яблоки'] }, 'whipL'],
+  [46, 'kb', { img: 'aimanov3', pos: '50% 40%', from: [1.05, 0, 0], to: [1.22, 0, 2], word: 'КРАСИВОЙ И ЩЕДРОЙ', at: [46, 'красивой'], wy: 110, size: 105, wc: 'var(--gold)' }, 'zoom'],
+  // 13. Ведущий
+  [47, 'mic', { word: 'ЗРИТЕЛЯМ', at: [47, 'зрителям'], size: 140 }, 'glitch'],
+  // 14. Айманов: пожелание
+  [48, 'kb', { img: 'aimanov2', pos: '50% 35%', from: [1.05, 0, 0], to: [1.2, -2, 0], word: 'ХОРОШЕЕ НАСТРОЕНИЕ', at: [48, 'настроением'], wy: 110, size: 100, wc: 'var(--gold)' }, 'flash'],
+  [49, 'vec', { name: 'doctor', pal: 'teal', draw: .8, word: 'ВСПОМНИЛ ДОКТОРА', at: [49, 'вспомнил'], size: 110, wy: 60 }, 'whip'],
+  [[49, 'позвонил'], 'phone', { word: 'ПОЗВОНИЛ', at: [49, 'позвонил'] }, 'punch'],
+  [50, 'type', { bg: 'var(--paper)', lines: [['СПАСИБО', [50, 'спасибо'], 'var(--red)', 300]], rc: 'rgba(200,50,31,.12)', echo: true }, 'punch'],
+  [51, 'vec', { name: AO, pal: 'ink', draw: 1, from: 1.02, to: 1.15, word: 'НЕ ЗРЯ', at: [51, 'зря'], size: 220, wy: 60, wc: 'var(--red)' }, 'flash'],
+  // 15. Ведущий
+  [52, 'kb', { img: 'aimanov1', pos: '50% 40%', from: [1.05, 0, 0], to: [1.2, 0, 0], lower: ['ШАКЕН АЙМАНОВ', 'режиссёр «Казахфильма»'] }, 'whip'],
+  [53, 'ticket', { tickets: [['КИНОТЕАТРЫ', 'АЛМА-АТА', 'март 1958', [53, 'алма-аты']]] }, 'flash'],
+  [54, 'ticket', { tickets: [['КИНОТЕАТРЫ', 'АЛМА-АТА', 'март 1958', null], ['КИНОТЕАТРЫ', 'МОСКВА', '12 июня 1958', [54, 'московские']]] }, 'cut'],
+  // 16. Айманов
+  [55, 'kb', { img: 'aimanov3', pos: '50% 40%', from: [1.4, 0, 2], to: [1.25, 0, 2] }, 'punch'],
+  [56, 'kb', { img: 'poster', pos: '50% 35%', from: [1.05, 0, 0], to: [1.15, 0, 0], stamp: 'ПРИХОДИТЕ!', stampAt: [56, 'приходите'], sx: 520, sy: 420, ss: 140 }, 'flash'],
+  ['end', 'title', { end: true, l1: 'СПАСИБО,', l2: 'ДОКТОР.', sub: '«НАШ МИЛЫЙ ДОКТОР» · 1957', disc: 'Воображаемое интервью. Реплики Ш. Айманова — художественная реконструкция.' }, 'zoom'],
+];
+
+function startOf(spec) {
+  if (spec === 0) return 0;
+  if (spec === 'end') return SENT[56].end + .3;
+  return T(spec) - (Array.isArray(spec) ? .06 : .1);  // склейка чуть раньше слова — монтаж «попадает» в голос
+}
+function build() {
+  const starts = EDIT.map(e => startOf(e[0]));
+  EDIT.forEach(([spec, kind, o = {}, tr], i) => {
+    const t0 = starts[i], t1 = i + 1 < EDIT.length ? starts[i + 1] : DURATION;
+    const n = el('div', { class: 'scene' }, world);
+    const inner = el('div', { class: 'inner' }, n);
+    cur = { n, inner, t0, t1, anims: [] };
+    try { SHOT[kind](cur, t0, t1, o); } catch (e) { console.error('кадр', i, kind, e); }
+    if (tr && tr !== 'cut') transition(cur, t0, tr);
+    scenes.push(cur);
+    cur = null;
+  });
+}
+
+/* ======================= СУБТИТРЫ, ГОВОРЯЩИЙ, ПЛЁНКА ======================= */
+const capEl = document.getElementById('cap'), whoEl = document.getElementById('who'), whoTxt = whoEl.querySelector('span'), whoDot = whoEl.querySelector('i');
+const waveEl = document.getElementById('wave');
+const WB = Array.from({ length: 14 }, () => el('b', {}, waveEl));
+const CHUNKS = [];
+for (let si = 1; si < SENT.length; si++) {
+  let c = [];
+  const push = () => { if (c.length) CHUNKS.push({ ws: c, t0: c[0].t0, si }); c = []; };
+  words(si).forEach(w => { const len = c.reduce((a, x) => a + x.w.length + 1, 0); if (c.length >= 3 || len + w.w.length > 20) push(); c.push(w); });
+  push();
+}
+CHUNKS.forEach((c, i) => { const nx = CHUNKS[i + 1], end = SENT[c.si].end + .2; c.t1 = nx ? Math.min(nx.t0, end) : end; });
+let lastChunk = -1;
+function captions(t) {
+  const hide = NOCAP.some(([a, b]) => t >= a && t < b);
+  let k = -1;
+  for (let i = 0; i < CHUNKS.length; i++) if (CHUNKS[i].t0 <= t && t < CHUNKS[i].t1) { k = i; break; }
+  if (hide || k < 0) { capEl.style.display = 'none'; lastChunk = -1; }
+  else {
+    capEl.style.display = '';
+    const C = CHUNKS[k];
+    if (k !== lastChunk) { capEl.innerHTML = C.ws.map(w => `<span>${w.w.toUpperCase().replace(/[«»]/g, '')}</span>`).join(' '); lastChunk = k; }
+    C.ws.forEach((w, i) => { capEl.children[i].className = t >= w.t0 ? (t < w.t1 ? 'on now' : 'on') : ''; });
+    capEl.style.transform = `scale(${(1.18 - .18 * clamp((t - C.t0) / .14)).toFixed(3)})`;
+  }
+  const s = SENT.slice(1).find(x => t >= x.start - .1 && t < x.end + .4);
+  const vis = s && t < SENT[56].end + .3;
+  whoEl.style.display = waveEl.style.display = vis ? '' : 'none';
+  if (vis) {
+    whoTxt.textContent = s.speaker === 'host' ? 'Ведущий' : 'Шакен Айманов';
+    whoDot.style.boxShadow = `0 0 0 ${Math.round(env(t) * 14)}px rgba(200,50,31,.45)`;
+    WB.forEach((b, i) => { b.style.height = Math.max(6, env(t - i * .03) * 56) + 'px'; });
+  }
+}
+const grain = document.getElementById('grain'), gctx = grain.getContext('2d'), gimg = gctx.createImageData(grain.width, grain.height);
+const flashEl = document.getElementById('flash'), scr = document.querySelectorAll('#scratches i'), dust = document.querySelectorAll('#scratches b');
+function fx(t) {
+  const frame = Math.floor(t * 24), r = rng(frame * 9973 + 1), d = gimg.data;
+  for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  gctx.putImageData(gimg, 0, 0);
+  let fl = 0;
+  for (const [ft, a] of FLASH) { const dt = t - ft; if (dt >= 0 && dt < .35) fl = Math.max(fl, a * (1 - dt / .35) ** 2); }
+  flashEl.style.opacity = fl.toFixed(3);
+  let sx = (r() - .5) * 2, sy = (r() - .5) * 2;
+  for (const [st, a, dur] of SHAKE) { const dt = t - st; if (dt >= 0 && dt < dur) { const k = a * (1 - dt / dur) ** 2; sx += (r() - .5) * 2 * k; sy += (r() - .5) * 2 * k; } }
+  world.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+  scr.forEach(s => { const on = r() < .15; s.style.display = on ? 'block' : 'none'; if (on) s.style.left = r() * 1920 + 'px'; });
+  dust.forEach(b => { const on = r() < .2; b.style.display = on ? 'block' : 'none'; if (on) { const z = 3 + r() * 9; Object.assign(b.style, { left: r() * 1920 + 'px', top: r() * 1080 + 'px', width: z + 'px', height: z * (.5 + r()) + 'px' }); } });
+}
+
+let TT = 0;
+function seek(t) {
+  TT = clamp(t, 0, DURATION);
+  const ms = TT * 1000;
+  for (const a of globalAnims) a.currentTime = ms;
+  for (const s of scenes) {
+    const vis = TT >= s.t0 && TT < s.t1 || (s === scenes[scenes.length - 1] && TT >= s.t0);
+    s.n.style.display = vis ? '' : 'none';
+    if (vis) for (const a of s.anims) a.currentTime = ms;
+  }
+  for (const f of tickers) f(TT);
+  captions(TT);
+  fx(TT);
+  ui.time.textContent = fmt(TT) + ' / ' + fmt(DURATION);
+  if (!scrubbing) ui.scrub.value = Math.round(TT / DURATION * 1000);
+}
+window.seek = seek;
+window.getDuration = () => DURATION;
+
+/* ======================= ПЛЕЕР ======================= */
+const ui = { play: document.getElementById('play'), time: document.getElementById('time'), scrub: document.getElementById('scrub'), fs: document.getElementById('fs'), bar: document.getElementById('ui'), big: document.getElementById('big') };
+const audio = document.getElementById('audio');
+let playing = false, clock0 = 0, tp = 0, scrubbing = false;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit);
+function setPlay(p) {
+  playing = p; ui.play.textContent = p ? '❚❚' : '▶'; ui.big.style.display = p ? 'none' : '';
+  if (p) { if (TT >= DURATION - .05) TT = 0; tp = TT; clock0 = performance.now(); try { audio.currentTime = TT; } catch (e) {} audio.play().catch(() => {}); }
+  else audio.pause();
+}
+function loop() {
+  if (playing) {
+    let t = tp + (performance.now() - clock0) / 1000;
+    if (!audio.paused && audio.readyState > 2) t = audio.currentTime;
+    if (t >= DURATION) { t = DURATION; setPlay(false); }
+    seek(t);
+  }
+  requestAnimationFrame(loop);
+}
+ui.play.onclick = () => setPlay(!playing);
+ui.big.onclick = () => setPlay(true);
+ui.scrub.oninput = () => { scrubbing = true; seek(ui.scrub.value / 1000 * DURATION); tp = TT; clock0 = performance.now(); try { audio.currentTime = TT; } catch (e) {} scrubbing = false; };
+ui.fs.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); } });
+let hideT; addEventListener('pointermove', () => { ui.bar.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => playing && ui.bar.classList.add('hide'), 2200); });
+
+build(); fit(); seek(Q.has('t') ? +Q.get('t') : 0);
+if (!RENDER) requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

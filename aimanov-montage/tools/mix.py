@@ -2,6 +2,7 @@
 """Сводит озвучку + звуки монтажа (синтезируются здесь же) в assets/mix.mp3 на всю длину ролика."""
 import json, os, subprocess, sys
 import numpy as np, librosa, soundfile as sf
+from scipy.signal import lfilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
@@ -13,9 +14,8 @@ def env(n, a=.005, r=None):
     return e
 
 def lp(x, cut):  # однополюсный фильтр низких частот
-    a = np.exp(-2 * np.pi * cut / SR); y = np.zeros_like(x); s = 0.
-    for i, v in enumerate(x): s = (1 - a) * v + a * s; y[i] = s
-    return y
+    a = np.exp(-2 * np.pi * cut / SR)
+    return lfilter([1 - a], [1, -a], x)
 
 def hit():
     t = t_(.5); f = 38 + 50 * np.exp(-t * 18)
@@ -68,7 +68,59 @@ def ring():
     t = t_(1.0); g = (np.sin(2 * np.pi * 22 * t) > 0)
     return (np.sin(2 * np.pi * 1400 * t) + .6 * np.sin(2 * np.pi * 2100 * t)) * g * np.exp(-t * 1.5) * .25
 
-SOUNDS = {k: f() for k, f in dict(hit=hit, whoosh=whoosh, shutter=shutter, glitch=glitch, beep=beep, tick=tick, pop=pop, clap=clap, type=typ, ring=ring).items()}
+
+def chime():
+    t = t_(1.2); y = np.zeros(len(t))
+    for k, f in enumerate([1568, 2093, 2637, 3136, 4186]):
+        d = int(k * .045 * SR); tt = t[:len(t) - d]
+        y[d:] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 5) * (.5 if k < 3 else .35)
+    return y / np.abs(y).max() * .45
+
+# ---------- синт-луп «дискотека 90-х»: 118 BPM, Am–F–C–G ----------
+BPM = 118
+def saw(f, t, n=9, tilt=1.0):
+    return sum(np.sin(2 * np.pi * k * f * t) / k ** tilt for k in range(1, n + 1))
+
+def disco_loop():
+    beat = 60 / BPM; bar = 4 * beat; L = int(4 * bar * SR)
+    y_k = np.zeros(L); y_s = np.zeros(L); y_h = np.zeros(L); y_b = np.zeros(L); y_p = np.zeros(L); y_a = np.zeros(L)
+    def put(buf, i, x):
+        j = min(L, i + len(x)); buf[i:j] += x[:j - i]
+    # бочка — каждая доля
+    tk = t_(.35); kick = np.sin(2 * np.pi * np.cumsum(45 + 90 * np.exp(-tk * 30)) / SR) * np.exp(-tk * 9)
+    # хлопок — 2 и 4 доли
+    ts = t_(.22); nz = rng.normal(0, 1, len(ts)); snare = (nz - lp(nz, 900)) * np.exp(-ts * 22) * .55
+    # открытый хэт — на «и»
+    th = t_(.12); nh = rng.normal(0, 1, len(th)); hat = (nh - lp(nh, 6000)) * np.exp(-th * 30) * .3
+    roots = [110.0, 87.31, 130.81, 98.0]
+    chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]]
+    for b in range(4):
+        for q in range(4):
+            i = int((b * bar + q * beat) * SR)
+            put(y_k, i, kick)
+            if q % 2: put(y_s, i, snare)
+            put(y_h, int(i + beat / 2 * SR), hat)
+            # бас на слабую долю: октава вверх, как в евроденсе
+            tb = t_(beat / 2 * .9); env_b = np.exp(-tb * 7)
+            put(y_b, int(i + beat / 2 * SR), saw(roots[b] * 2, tb, 8, 1.3) * env_b * .5)
+            put(y_b, i, saw(roots[b], t_(beat / 2 * .8), 8, 1.3) * np.exp(-t_(beat / 2 * .8) * 9) * .35)
+        # пэд на весь такт
+        tp = t_(bar); env_p = np.minimum(1, tp / .25) * np.minimum(1, (bar - tp) / .2)
+        pad = sum(saw(f * d, tp, 6, 1.6) for f in chords[b] for d in (1, 1.004))
+        put(y_p, int(b * bar * SR), pad * env_p * .07)
+        # арпеджио 16-ми
+        for k in range(16):
+            f = chords[b][[0, 1, 2, 1][k % 4]] * 2
+            ta = t_(beat / 4 * .9)
+            sq = np.sign(np.sin(2 * np.pi * f * ta)) * .5 + np.sin(2 * np.pi * f * ta) * .5
+            put(y_a, int((b * bar + k * beat / 4) * SR), sq * np.exp(-ta * 18) * .09)
+    y_b = lp(y_b, 700)
+    y_a = lp(y_a, 3500)
+    y_p = lp(y_p, 2500)
+    mix = y_k * .9 + y_s * .6 + y_h * .5 + y_b * .8 + y_p + y_a
+    return mix / np.abs(mix).max() * .9
+
+SOUNDS = {k: f() for k, f in dict(chime=chime, hit=hit, whoosh=whoosh, shutter=shutter, glitch=glitch, beep=beep, tick=tick, pop=pop, clap=clap, type=typ, ring=ring).items()}
 
 def main():
     data = json.load(open(os.path.join(ROOT, 'out', 'sfx.json')))
@@ -88,7 +140,13 @@ def main():
     vbus = np.zeros(N); a = int(leader * SR); vbus[a:a + len(voice)] = voice[:N - a]
     # приглушаем эффекты, когда звучит голос
     ve = lp(np.abs(vbus), 8); duck = 1 - .45 * np.clip(ve / .12, 0, 1)
-    mix = vbus + fxbus * .32 * duck + bed * duck
+    # музыка: громко на заставке и в финале, тихо под голосом
+    loop = disco_loop(); mus = np.tile(loop, N // len(loop) + 1)[:N]
+    v_slow = lp(np.abs(vbus), 1.5)
+    speak = np.clip(v_slow / .05, 0, 1)
+    mgain = .7 - .47 * speak
+    fade = np.minimum(1, t / .2) * np.clip((dur - t) / 1.8, 0, 1)
+    mix = vbus + fxbus * .3 * duck + bed * duck * .5 + mus * mgain * fade
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix = mix[:int(dur * SR)]
     wav = os.path.join(ROOT, 'out', 'mix.wav'); sf.write(wav, mix, SR)
