@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Наш милый доктор» — воображаемое интервью с Шакеном Аймановым</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root{
+    --paper:#efe3c8; --paper2:#e2d3b2; --ink:#1c150e; --ink2:#4a3b2a;
+    --red:#a3271c; --teal:#3f8f86; --teal2:#2c6b64; --gold:#c9a24a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0b0906;overflow:hidden;color:var(--ink)}
+  #viewport{position:fixed;inset:0;display:grid;place-items:center}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+    transform-origin:0 0;background:var(--paper);font-family:'PT Serif',serif}
+  #world{position:absolute;inset:0;filter:sepia(.28) contrast(1.06)}
+  .scene{position:absolute;inset:0;overflow:hidden}
+  .abs{position:absolute}
+  .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .ruslan{font-family:'Ruslan Display','PT Serif',serif;font-weight:400}
+  .mono{font-family:'PT Mono',monospace}
+  svg{overflow:visible}
+  /* plёнка */
+  #grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:overlay;opacity:.22;pointer-events:none;image-rendering:pixelated}
+  #vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(20,12,4,.55) 100%)}
+  #flicker{position:absolute;inset:0;background:#fff6dc;mix-blend-mode:soft-light;pointer-events:none;opacity:0}
+  #scratches{position:absolute;inset:0;pointer-events:none}
+  #scratches i{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,250,235,.55);display:none}
+  #scratches b{position:absolute;border-radius:50%;background:rgba(20,12,4,.7);display:none}
+  /* фото «полароид» */
+  .photo{position:absolute;background:#f6efdc;padding:18px 18px 70px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.3)}
+  .photo img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) sepia(.3) contrast(1.05)}
+  .photo .cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:italic 30px 'PT Serif',serif;color:var(--ink2)}
+  .stamp{position:absolute;border:8px solid var(--red);color:var(--red);padding:10px 34px;font-family:'Ruslan Display';font-size:74px;letter-spacing:4px;mix-blend-mode:multiply;opacity:.9}
+  .lower{position:absolute;left:120px;bottom:110px;display:flex;align-items:stretch;gap:0}
+  .lower .bar{width:16px;background:var(--red)}
+  .lower .box{background:var(--ink);color:var(--paper);padding:18px 34px}
+  .lower .n{font-family:'Ruslan Display';font-size:54px;letter-spacing:2px}
+  .lower .r{font:italic 30px 'PT Serif';opacity:.85}
+  .quote{font:italic 72px/1.22 'PT Serif',serif;color:var(--ink)}
+  .quote .caret{display:inline-block;width:.06em;height:.9em;background:var(--red);margin-left:4px;vertical-align:-0.08em}
+  .who{font:700 34px 'PT Serif';color:var(--red);letter-spacing:2px;text-transform:uppercase}
+  .letter{display:inline-block}
+  .strip{position:absolute;height:420px;background:#15100a;display:flex;gap:26px;padding:56px 26px;align-items:center}
+  .strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:22px;
+    background:repeating-linear-gradient(90deg,transparent 0 22px,#efe3c8 22px 48px,transparent 48px 70px)}
+  .strip::before{top:16px}.strip::after{bottom:16px}
+  .strip .fr{width:420px;height:300px;flex:none;overflow:hidden;background:#333}
+  .strip .fr img{width:100%;height:100%;object-fit:cover;filter:grayscale(.4) sepia(.35)}
+  .ticket{position:absolute;width:620px;height:300px;background:var(--paper);border:4px dashed var(--ink2);
+    box-shadow:0 24px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .ticket .t1{font-family:'PT Mono';font-size:26px;letter-spacing:6px;color:var(--ink2)}
+  .ticket .t2{font-family:'Ruslan Display';font-size:72px;color:var(--red);line-height:1.1}
+  .ticket .t3{font:italic 38px 'PT Serif'}
+  /* панель управления */
+  #ui{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(920px,94vw);display:flex;gap:10px;align-items:center;
+    background:rgba(20,15,10,.82);backdrop-filter:blur(8px);color:#efe3c8;padding:10px 14px;border-radius:14px;
+    font:14px 'PT Mono',monospace;transition:opacity .4s;z-index:10}
+  #ui.hide{opacity:0}
+  #ui button,#ui label{background:#efe3c8;color:#1c150e;border:0;border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+  #ui input[type=range]{flex:1;accent-color:#a3271c}
+  #ui input[type=file]{display:none}
+  body.render #ui{display:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="world"></div>
+    <canvas id="grain" width="480" height="270"></canvas>
+    <div id="scratches"><i></i><i></i><b></b><b></b><b></b></div>
+    <div id="flicker"></div>
+    <div id="vignette"></div>
+  </div>
+</div>
+
+<div id="ui">
+  <button id="play">▶ Play</button>
+  <span id="time">0:00</span>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <label title="Загрузить озвучку из ElevenLabs">🎙 MP3<input id="file" type="file" accept="audio/*"></label>
+  <button id="fs">⛶</button>
+</div>
+<audio id="audio" src="assets/interview.mp3" preload="auto"></audio>
+
+<!-- Векторные портреты (создаются tools/vectorize.py). Отсутствующие файлы просто пропускаются. -->
+<script src="assets/vectors/doctor.js"></script>
+<script src="assets/vectors/actress.js"></script>
+<script src="assets/vectors/aimanov.js"></script>
+<script src="assets/photos.js"></script>
+<script>
+/* =========================================================================
+   НАСТРОЙКИ
+   ========================================================================= */
+const PHOTOS = window.PHOTOS || [
+  { src: 'assets/photos/poster.jpg',  cap: 'Афиша фильма, 1957' },
+  { src: 'assets/photos/actress.jpg', cap: 'Кадр из фильма' },
+];
+const LEADER = 4.5;      // длина отсчёта «3-2-1» до начала звука, сек
+const BASE_AUDIO = 150;  // под какую длину озвучки размечены сцены, сек
+const TAIL = 9;          // финальная заставка после озвучки, сек
+
+/* =========================================================================
+   ДВИЖОК: все анимации на паузе, время задаётся одной функцией seek(t)
+   ========================================================================= */
+const Q = new URLSearchParams(location.search);
+const RENDER = Q.has('render');
+if (RENDER) document.body.classList.add('render');
+let SCALE = Q.has('dur') ? (+Q.get('dur')) / BASE_AUDIO : 1;
+const at = s => LEADER + s * SCALE;   // время из «секунды озвучки» в секунды ролика
+let DURATION = 0;
+
+const world = document.getElementById('world');
+let anims = [], scenes = [], tickers = [];
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function el(tag, attrs = {}, parent = null, html) {
+  const isSvg = tag.startsWith('svg:');
+  const n = isSvg ? document.createElementNS(SVGNS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+    else if (k === 'class') n.setAttribute('class', v);
+    else n.setAttribute(k, v);
+  }
+  if (html !== undefined) n.innerHTML = html;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function K(node, t0, dur, frames, opt = {}) {
+  const a = node.animate(frames, {
+    duration: Math.max(1, dur * 1000), delay: t0 * 1000, fill: 'both',
+    easing: opt.ease || 'cubic-bezier(.2,.7,.2,1)', iterations: opt.iter || 1,
+  });
+  a.pause(); anims.push(a); return a;
+}
+// элемент появляется в t0 и исчезает в t1 (одной анимацией, чтобы не конфликтовало)
+function life(node, t0, t1, fi = .5, fo = .5, from = {}, to = {}, base = 'none') {
+  const d = Math.max(.1, t1 - t0);
+  return K(node, t0, d, [
+    { opacity: 0, transform: base, ...from, offset: 0 },
+    { opacity: 1, transform: base, offset: Math.min(.49, fi / d) },
+    { opacity: 1, transform: base, offset: Math.max(.51, 1 - fo / d) },
+    { opacity: 0, transform: base, ...to, offset: 1 },
+  ], { ease: 'ease-in-out' });
+}
+function scene(t0, t1, bg = 'var(--paper)', fi = .45, fo = .45) {
+  const n = el('div', { class: 'scene', style: { background: bg } }, world);
+  K(n, t0, t1 - t0, [
+    { opacity: 0, offset: 0 }, { opacity: 1, offset: Math.min(.4, fi / (t1 - t0)) },
+    { opacity: 1, offset: Math.max(.6, 1 - fo / (t1 - t0)) }, { opacity: 0, offset: 1 },
+  ], { ease: 'linear' });
+  scenes.push({ n, t0, t1 });
+  return n;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const photo = i => PHOTOS[i % PHOTOS.length];
+
+/* ---------- готовые блоки ---------- */
+function polaroid(parent, p, x, y, w, h, t0, t1, rot = -6, fromX = -1400, fromRot = -40) {
+  const n = el('div', { class: 'photo', style: { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' } }, parent);
+  el('img', { src: p.src, alt: '' }, n);
+  el('div', { class: 'cap' }, n, p.cap || '');
+  const d = t1 - t0;
+  K(n, t0, d, [
+    { opacity: 0, transform: `translate(${fromX}px,120px) rotate(${fromRot}deg) scale(1.2)`, offset: 0 },
+    { opacity: 1, transform: `translate(0,0) rotate(${rot}deg) scale(1)`, offset: Math.min(.45, .8 / d) },
+    { opacity: 1, transform: `translate(${fromX * -0.02}px,-10px) rotate(${rot * .7}deg) scale(1.03)`, offset: Math.max(.55, 1 - .5 / d) },
+    { opacity: 0, transform: `translate(${-fromX * .9}px,-60px) rotate(${-fromRot * .6}deg) scale(.9)`, offset: 1 },
+  ]);
+  return n;
+}
+function stamp(parent, text, x, y, t0, t1, rot = -8, size) {
+  const n = el('div', { class: 'stamp', style: { left: x + 'px', top: y + 'px', ...(size ? { fontSize: size + 'px' } : {}) } }, parent, text);
+  const d = t1 - t0;
+  K(n, t0, d, [
+    { opacity: 0, transform: `rotate(${rot - 10}deg) scale(2.6)`, offset: 0 },
+    { opacity: .92, transform: `rotate(${rot}deg) scale(1)`, offset: Math.min(.3, .25 / d) },
+    { opacity: .92, transform: `rotate(${rot}deg) scale(1)`, offset: Math.max(.6, 1 - .4 / d) },
+    { opacity: 0, transform: `rotate(${rot}deg) scale(1)`, offset: 1 },
+  ], { ease: 'cubic-bezier(.5,0,.3,1.4)' });
+  return n;
+}
+function lower(parent, name, role, t0, t1) {
+  const n = el('div', { class: 'lower' }, parent);
+  el('div', { class: 'bar' }, n);
+  const b = el('div', { class: 'box' }, n);
+  el('div', { class: 'n' }, b, name);
+  el('div', { class: 'r' }, b, role);
+  life(n, t0, t1, .6, .4, { transform: 'translateX(-700px)' }, { transform: 'translateX(-60px)' });
+  return n;
+}
+function typeText(node, text, t0, cps = 22, caret = true) {
+  tickers.push(t => {
+    const n = Math.floor(clamp((t - t0) * cps, 0, text.length));
+    const blink = caret && (n < text.length || Math.floor(t * 2) % 2 === 0) && t > t0 - .5;
+    node.innerHTML = text.slice(0, n).replace(/\n/g, '<br>') + (blink ? '<span class="caret"></span>' : '');
+  });
+}
+function title(parent, text, x, y, size, t0, color = 'var(--ink)', stagger = .055) {
+  const pos = x === null ? { left: 0, right: 0, textAlign: 'center' } : { left: x + 'px' };
+  const n = el('div', { class: 'abs ruslan', style: { ...pos, top: y + 'px', fontSize: size + 'px', color, whiteSpace: 'nowrap', letterSpacing: '4px' } }, parent);
+  const r = rng(text.length * 77);
+  [...text].forEach((ch, i) => {
+    const s = el('span', { class: 'letter' }, n, ch === ' ' ? '&nbsp;' : ch);
+    K(s, t0 + i * stagger, .7, [
+      { opacity: 0, transform: `translateY(${-260 - r() * 200}px) rotate(${(r() - .5) * 70}deg)` },
+      { opacity: 1, transform: 'none' },
+    ], { ease: 'cubic-bezier(.3,1.5,.5,1)' });
+  });
+  return n;
+}
+// векторный портрет: сначала рисуется контур, потом заливаются тона
+function vectorPortrait(parent, name, x, y, h, t0, drawDur = 3) {
+  const V = (window.VECTORS || {})[name];
+  if (!V) return null;
+  const w = h * V.w / V.h;
+  const svg = el('svg:svg', { viewBox: `0 0 ${V.w} ${V.h}`, width: w, height: h, style: { position: 'absolute', left: x + 'px', top: y + 'px' } }, parent);
+  const bg = el('svg:rect', { width: V.w, height: V.h, fill: V.bg }, svg);
+  K(bg, t0 + drawDur * .5, 1, [{ opacity: 0 }, { opacity: 1 }]);
+  V.layers.forEach((L, i) => {
+    const p = el('svg:path', { d: L.d, fill: L.fill, 'fill-rule': 'evenodd' }, svg);
+    K(p, t0 + drawDur * (.45 + i * .18), .9, [{ opacity: 0 }, { opacity: 1 }]);
+  });
+  const g = el('svg:g', { fill: 'none', stroke: '#1c150e', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, svg);
+  const r = rng(V.w);
+  V.outline.forEach((d, i) => {
+    const p = el('svg:path', { d, pathLength: 1, 'stroke-dasharray': 1 }, g);
+    const st = t0 + (i / V.outline.length) * drawDur * .55 + r() * .2;
+    K(p, st, drawDur * .5, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ease: 'ease-in-out' });
+  });
+  K(g, t0 + drawDur + .3, 1.2, [{ opacity: 1 }, { opacity: .25 }]);
+  return svg;
+}
+function drawPath(parent, d, t0, dur, attrs = {}) {
+  const p = el('svg:path', { d, pathLength: 1, 'stroke-dasharray': 1, fill: 'none', ...attrs }, parent);
+  K(p, t0, dur, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { ease: 'ease-in-out' });
+  return p;
+}
+function rays(parent, t0, t1, color = 'rgba(63,143,134,.18)', n = 24) {
+  const svg = el('svg:svg', { viewBox: '-1000 -1000 2000 2000', width: 2600, height: 2600, style: { position: 'absolute', left: '-340px', top: '-760px' } }, parent);
+  const g = el('svg:g', {}, svg);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, b = a + Math.PI / n;
+    el('svg:path', { d: `M0 0 L${Math.cos(a) * 1500} ${Math.sin(a) * 1500} L${Math.cos(b) * 1500} ${Math.sin(b) * 1500}Z`, fill: color }, g);
+  }
+  K(g, t0, t1 - t0, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(40deg)' }], { ease: 'linear' });
+  return svg;
+}
+const MOUNTAINS = 'M0 720 L120 580 L210 630 L330 440 L420 530 L560 360 L690 510 L820 410 L960 290 L1080 430 L1200 340 L1330 480 L1460 380 L1600 530 L1740 450 L1920 570 L1920 1080 L0 1080 Z';
+const MOUNTAINS2 = 'M0 820 L160 700 L300 760 L470 640 L620 740 L780 660 L930 720 L1100 610 L1260 720 L1420 650 L1600 740 L1760 680 L1920 760 L1920 1080 L0 1080 Z';
+function mountains(parent, t0, yShift = 0) {
+  const svg = el('svg:svg', { viewBox: '0 0 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', left: 0, top: yShift + 'px' } }, parent);
+  const back = el('svg:path', { d: MOUNTAINS, fill: '#cdbb98' }, svg);
+  K(back, t0 + 1.2, 1.2, [{ opacity: 0 }, { opacity: 1 }]);
+  drawPath(svg, MOUNTAINS, t0, 1.8, { stroke: '#4a3b2a', 'stroke-width': 4 });
+  // снежные шапки
+  [[330, 440], [560, 360], [960, 290], [1200, 340], [1460, 380]].forEach(([x, y], i) => {
+    const s = el('svg:path', { d: `M${x} ${y} L${x - 46} ${y + 58} L${x - 18} ${y + 44} L${x} ${y + 66} L${x + 22} ${y + 42} L${x + 50} ${y + 60}Z`, fill: '#f6efdc' }, svg);
+    K(s, t0 + 1.6 + i * .12, .6, [{ opacity: 0, transform: 'translateY(-20px)' }, { opacity: 1, transform: 'none' }]);
+  });
+  const front = el('svg:path', { d: MOUNTAINS2, fill: '#8f7a5a' }, svg);
+  K(front, t0 + 1.6, 1.2, [{ opacity: 0, transform: 'translateY(120px)' }, { opacity: 1, transform: 'none' }]);
+  return svg;
+}
+
+/* =========================================================================
+   СЦЕНЫ (время — в секундах озвучки, см. раскладку в README)
+   ========================================================================= */
+function build() {
+  anims.forEach(a => a.cancel()); anims = []; scenes = []; tickers = [];
+  world.innerHTML = '';
+  DURATION = at(BASE_AUDIO) + TAIL;
+
+  /* 0. Плёночный отсчёт 3-2-1 */
+  {
+    const s = scene(0, LEADER + .05, '#1c150e', 0, .15);
+    const svg = el('svg:svg', { viewBox: '-960 -540 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, s);
+    el('svg:circle', { r: 360, fill: 'none', stroke: '#efe3c8', 'stroke-width': 6, opacity: .8 }, svg);
+    el('svg:circle', { r: 300, fill: 'none', stroke: '#efe3c8', 'stroke-width': 3, opacity: .5 }, svg);
+    el('svg:line', { x1: -960, x2: 960, y1: 0, y2: 0, stroke: '#efe3c8', 'stroke-width': 3, opacity: .5 }, svg);
+    el('svg:line', { y1: -540, y2: 540, x1: 0, x2: 0, stroke: '#efe3c8', 'stroke-width': 3, opacity: .5 }, svg);
+    const hand = el('svg:path', { d: 'M0 0 L0 -620 A620 620 0 0 1 220 -580 Z', fill: 'rgba(239,227,200,.25)' }, svg);
+    K(hand, .2, 1.3, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { ease: 'linear', iter: 3 });
+    ['3', '2', '1'].forEach((d, i) => {
+      const n = el('div', { class: 'center ruslan', style: { fontSize: '420px', color: '#efe3c8' } }, s, d);
+      K(n, .2 + i * 1.3, 1.3, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .92 }, { opacity: 0 }], { ease: 'steps(1,end)' });
+    });
+    const flash = el('div', { class: 'abs', style: { inset: 0, background: '#fff8e6' } }, s);
+    K(flash, LEADER - .35, .35, [{ opacity: 0 }, { opacity: 1 }], { ease: 'ease-in' });
+  }
+
+  /* 1. Титр «Наш милый доктор» (вступление ведущего) */
+  {
+    const t0 = at(0) - .05, t1 = at(8.2);
+    const s = scene(t0, t1, 'var(--paper)', .1, .5);
+    rays(s, t0, t1);
+    const band = el('div', { class: 'abs', style: { left: 0, right: 0, top: '600px', height: '170px', background: 'var(--teal)' } }, s);
+    K(band, t0 + .2, .8, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }]);
+    title(s, 'НАШ МИЛЫЙ', null, 190, 190, t0 + .3);
+    title(s, 'ДОКТОР', null, 390, 210, t0 + .9, 'var(--red)');
+    const sub = el('div', { class: 'abs mono', style: { left: 0, right: 0, top: '650px', textAlign: 'center', fontSize: '58px', letterSpacing: '22px', color: 'var(--paper)' } }, s, 'КАЗАХФИЛЬМ · 1957');
+    K(sub, t0 + 1.6, 1, [{ opacity: 0, letterSpacing: '60px' }, { opacity: 1, letterSpacing: '22px' }]);
+    const tag = el('div', { class: 'abs', style: { left: 0, right: 0, top: '840px', textAlign: 'center', font: "italic 52px 'PT Serif'", color: 'var(--ink2)' } }, s, 'воображаемое радиоинтервью с режиссёром');
+    K(tag, t0 + 2.4, 1, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }]);
+  }
+
+  /* 2. В эфире: микрофон, лампа, звуковые волны */
+  {
+    const t0 = at(8), t1 = at(14.3);
+    const s = scene(t0, t1, '#231a11');
+    const svg = el('svg:svg', { viewBox: '0 0 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, s);
+    const ink = { stroke: '#efe3c8', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    drawPath(svg, 'M860 180 h200 a60 60 0 0 1 60 60 v300 a60 60 0 0 1 -60 60 h-200 a60 60 0 0 1 -60 -60 v-300 a60 60 0 0 1 60 -60 Z', t0 + .2, 1.4, ink);
+    for (let i = 0; i < 9; i++) drawPath(svg, `M830 ${250 + i * 32} H1090`, t0 + .9 + i * .07, .5, { ...ink, 'stroke-width': 4, opacity: .7 });
+    drawPath(svg, 'M760 400 v40 a200 200 0 0 0 400 0 v-40', t0 + 1.2, 1, ink);
+    drawPath(svg, 'M960 640 V900 M820 920 H1100', t0 + 1.6, .9, ink);
+    // звуковые волны
+    for (let side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const p = el('svg:path', { d: `M${960 + side * (330 + i * 70)} 260 q${side * 60} 150 0 300`, fill: 'none', stroke: '#c9a24a', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+      K(p, t0 + 2 + i * .25, 1.2, [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { iter: 4, ease: 'ease-out' });
+    }
+    const lamp = el('div', { class: 'abs ruslan', style: { left: '120px', top: '110px', padding: '16px 34px', fontSize: '64px', letterSpacing: '6px', color: '#ffdfb0', background: '#a3271c', boxShadow: '0 0 60px rgba(255,80,40,.7)', border: '4px solid #ffcf9a' } }, s, 'В ЭФИРЕ');
+    K(lamp, t0 + .6, .9, [{ opacity: .15 }, { opacity: 1, offset: .5 }, { opacity: 1 }], { iter: 6, ease: 'steps(2,end)' });
+    lower(s, 'РАДИО · 1958', 'Алма-Ата, весна, после премьеры', t0 + 1.4, t1 - .2);
+  }
+
+  /* 3. Гость: Шакен Айманов */
+  {
+    const t0 = at(14), t1 = at(19.4);
+    const s = scene(t0, t1, 'var(--paper)');
+    rays(s, t0, t1, 'rgba(163,39,28,.10)', 30);
+    const hasV = window.VECTORS && VECTORS.aimanov;
+    if (hasV) {
+      vectorPortrait(s, 'aimanov', 1060, 90, 900, t0 + .1, 3);
+    } else {
+      // нет фото — делаем монограмму
+      const c = el('div', { class: 'abs ruslan', style: { left: '1180px', top: '170px', width: '600px', height: '600px', borderRadius: '50%', border: '10px solid var(--ink)', display: 'grid', placeItems: 'center', fontSize: '250px', color: 'var(--red)' } }, s, 'ША');
+      K(c, t0 + .2, 1, [{ opacity: 0, transform: 'scale(.4) rotate(-90deg)' }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.3,1.4,.5,1)' });
+    }
+    title(s, 'ШАКЕН', 130, 260, 150, t0 + .4);
+    title(s, 'АЙМАНОВ', 130, 450, 150, t0 + .8, 'var(--red)');
+    const r = el('div', { class: 'abs', style: { left: '136px', top: '660px', font: "italic 50px 'PT Serif'", color: 'var(--ink2)' } }, s, 'режиссёр, актёр театра');
+    K(r, t0 + 1.6, .8, [{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }]);
+    stamp(s, 'ГОСТЬ СТУДИИ', 150, 790, t0 + 2.4, t1, -5, 56);
+  }
+
+  /* 4. Сюжет: санаторий, 17 лет, юбилей, сюрприз */
+  {
+    const t0 = at(19), t1 = at(40.4), L = x => at(19 + x);
+    const s = scene(t0, t1, '#e9dcc0');
+    const sun = el('div', { class: 'abs', style: { left: '1380px', top: '120px', width: '220px', height: '220px', borderRadius: '50%', background: 'var(--gold)' } }, s);
+    K(sun, t0 + .3, 2, [{ transform: 'translateY(300px)', opacity: 0 }, { transform: 'none', opacity: 1 }]);
+    const mt = mountains(s, t0 + .2);
+    stamp(s, 'САНАТОРИЙ ПОД АЛМА-АТОЙ', 180, 140, t0 + 1.8, L(6.6), -4, 60);
+    // 17 лет — счётчик
+    const cnt = el('div', { class: 'abs', style: { left: '200px', top: '300px', color: 'var(--ink)' } }, s);
+    const num = el('div', { class: 'ruslan', style: { fontSize: '300px', lineHeight: 1, color: 'var(--red)' } }, cnt, '0');
+    el('div', { style: { font: "italic 56px 'PT Serif'" } }, cnt, 'лет здесь работает<br>добрый доктор');
+    life(cnt, L(2.4), L(7.2), .4, .4, { transform: 'translateX(-200px)' });
+    tickers.push(t => { num.textContent = Math.round(17 * clamp((t - L(2.6)) / 2.2) ** .6); });
+    K(mt, L(6.5), 1.2, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(420px)', opacity: .35 }], { ease: 'ease-in' });
+    // доктор Лавров (векторный)
+    const dv = el('div', { class: 'abs', style: { left: '1060px', top: '120px' } }, s);
+    vectorPortrait(dv, 'doctor', 0, 0, 760, L(7.2), 3.2);
+    life(dv, L(7), L(12.3), .3, .6, { transform: 'none' }, { transform: 'translateX(900px) rotate(12deg)' });
+    lower(s, 'Анатолий Николаевич Лавров', 'герой фильма, врач санатория', L(8.5), L(12.1));
+    // юбилей + конфетти
+    const jub = el('div', { class: 'center ruslan', style: { fontSize: '230px', color: 'var(--red)', whiteSpace: 'nowrap' } }, s, 'ЮБИЛЕЙ!');
+    life(jub, L(12.4), L(16.2), .35, .4, { transform: 'translate(-50%,-50%) scale(3) rotate(-10deg)' }, { transform: 'translate(-50%,-50%) scale(.6)' }, 'translate(-50%,-50%)');
+    const r = rng(17);
+    for (let i = 0; i < 70; i++) {
+      const c = el('div', { class: 'abs', style: { left: '960px', top: '540px', width: 14 + r() * 16 + 'px', height: 8 + r() * 10 + 'px', background: ['#a3271c', '#3f8f86', '#c9a24a', '#1c150e'][i % 4] } }, s);
+      const a = r() * Math.PI * 2, R = 400 + r() * 700, dx = Math.cos(a) * R, dy = Math.sin(a) * R * .7;
+      K(c, L(12.5) + r() * .2, 2.6, [
+        { opacity: 0, transform: 'translate(0,0) rotate(0)' },
+        { opacity: 1, transform: `translate(${dx * .7}px,${dy * .7 - 120}px) rotate(${r() * 500}deg)`, offset: .35 },
+        { opacity: 0, transform: `translate(${dx}px,${dy + 500}px) rotate(${r() * 900}deg)` },
+      ], { ease: 'cubic-bezier(.1,.7,.4,1)' });
+    }
+    // артисты и сюрприз — вылетают реальные фото
+    const head = el('div', { class: 'abs', style: { left: 0, right: 0, top: '60px', textAlign: 'center', font: "italic 64px 'PT Serif'" } }, s, 'а среди пациентов — артисты эстрады и оперы…');
+    life(head, L(15.8), L(21.3), .4, .3, { transform: 'translateY(-60px)' });
+    polaroid(s, photo(0), 330, 200, 520, 660, L(16.2), L(21.4), -7, -1500, -50);
+    polaroid(s, photo(1), 1070, 210, 500, 650, L(17), L(21.4), 6, 1500, 45);
+    stamp(s, 'СЮРПРИЗ!', 700, 760, L(18.6), L(21.4), -9, 110);
+  }
+
+  /* 5. Комедия-ревю: плёнка с кадрами, ноты */
+  {
+    const t0 = at(40), t1 = at(58.4);
+    const s = scene(t0, t1, 'var(--teal2)');
+    rays(s, t0, t1, 'rgba(239,227,200,.07)', 20);
+    const hw = el('div', { class: 'abs ruslan', style: { left: 0, right: 0, top: '80px', textAlign: 'center', fontSize: '170px', whiteSpace: 'nowrap' } }, s);
+    const w1 = el('span', { class: 'letter', style: { color: 'var(--paper)' } }, hw, 'КОМЕДИЯ');
+    const w2 = el('span', { class: 'letter', style: { color: 'var(--gold)' } }, hw, '-РЕВЮ');
+    K(w1, t0 + .1, .5, [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.4,1.5,.5,1)' });
+    K(w2, t0 + .6, .5, [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'none' }], { ease: 'cubic-bezier(.4,1.5,.5,1)' });
+    const strip = el('div', { class: 'strip', style: { top: '320px', left: '1920px', transform: 'rotate(-3deg)' } }, s);
+    const frames = [...PHOTOS.map(p => p.src), 'assets/vectors/doctor.svg', 'assets/vectors/actress.svg'];
+    for (let i = 0; i < 12; i++) { const f = el('div', { class: 'fr' }, strip); el('img', { src: frames[i % frames.length], alt: '' }, f); }
+    K(strip, t0 + 1, t1 - t0 - 1, [{ transform: 'rotate(-3deg) translateX(0)' }, { transform: 'rotate(-3deg) translateX(-7000px)' }], { ease: 'linear' });
+    const tick = el('div', { class: 'abs mono', style: { left: 0, right: 0, bottom: '50px', textAlign: 'center', fontSize: '44px', letterSpacing: '10px', color: 'var(--paper)' } }, s, 'ПЕСНИ · ОПЕРА · ЭСТРАДА · ОРКЕСТР · СМЕХ');
+    K(tick, t0 + 2, 1, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }]);
+    const r = rng(5);
+    for (let i = 0; i < 26; i++) {
+      const n = el('div', { class: 'abs', style: { left: r() * 1800 + 'px', top: '1100px', fontSize: 60 + r() * 70 + 'px', color: r() > .5 ? 'var(--gold)' : 'var(--paper)' } }, s, r() > .5 ? '♪' : '♫');
+      K(n, t0 + 1.5 + r() * (t1 - t0 - 4), 4, [{ opacity: 0, transform: 'translateY(0) rotate(0)' }, { opacity: .9, offset: .2 }, { opacity: 0, transform: `translateY(-1100px) rotate(${(r() - .5) * 80}deg)` }], { ease: 'ease-out' });
+    }
+    const big = el('div', { class: 'center', style: { textAlign: 'center', font: "italic 76px 'PT Serif'", color: 'var(--paper)', width: '1500px', textShadow: '0 4px 30px rgba(0,0,0,.6)' } }, s, '«…словно попал на большой праздник»');
+    life(big, at(52.5), at(58.2), .5, .4, { transform: 'translate(-50%,-30%)' }, {}, 'translate(-50%,-50%)');
+  }
+
+  /* 6. Цитата о докторах */
+  {
+    const t0 = at(58), t1 = at(79.4);
+    const s = scene(t0, t1, 'var(--paper)');
+    const v = el('div', { class: 'abs', style: { left: '110px', top: '120px', border: '10px solid var(--ink)', padding: '14px', background: '#f6efdc', boxShadow: '0 30px 60px rgba(0,0,0,.35)', transform: 'rotate(-2deg)' } }, s);
+    const vin = el('div', { style: { position: 'relative', width: '560px', height: '760px', overflow: 'hidden' } }, v);
+    vectorPortrait(vin, 'doctor', 0, 0, 760, t0 + .1, 2.6);
+    K(vin.firstChild, t0, t1 - t0, [{ transform: 'scale(1)' }, { transform: 'scale(1.15) translate(10px,20px)' }], { ease: 'linear' });
+    const q1 = el('div', { class: 'abs quote', style: { left: '840px', top: '170px', width: '980px' } }, s);
+    typeText(q1, '«Каждый из нас помнит хорошего доктора.»', at(58.6), 24);
+    K(q1, at(68.6), .8, [{ opacity: 1 }, { opacity: .35 }]);
+    const q2 = el('div', { class: 'abs quote', style: { left: '840px', top: '470px', width: '980px', color: 'var(--red)' } }, s);
+    typeText(q2, '«Обычно мы просто выздоравливаем и уходим.»', at(69), 20);
+    const who = el('div', { class: 'abs who', style: { left: '846px', top: '820px' } }, s, '— Шакен Айманов');
+    K(who, at(60.5), .8, [{ opacity: 0 }, { opacity: 1 }]);
+  }
+
+  /* 7. Театр: занавес, прожектор, певцы перед камерой */
+  {
+    const t0 = at(79), t1 = at(102.4);
+    const s = scene(t0, t1, '#1a120c');
+    const spot = el('div', { class: 'abs', style: { inset: 0, background: 'radial-gradient(ellipse 30% 55% at 50% 55%, rgba(255,236,190,.55), rgba(0,0,0,0) 70%)' } }, s);
+    K(spot, t0 + 1.2, 1.5, [{ opacity: 0 }, { opacity: 1 }]);
+    const head = el('div', { class: 'abs ruslan', style: { left: 0, right: 0, top: '60px', textAlign: 'center', fontSize: '84px', color: 'var(--gold)', letterSpacing: '6px' } }, s, 'ТЕАТР УЧИТ: АКТЁРУ НАДО ВЕРИТЬ');
+    life(head, t0 + 1.6, at(88.5), .6, .5, { transform: 'translateY(-40px)' });
+    // актриса: вектор → реальное фото
+    const av = el('div', { class: 'abs', style: { left: '700px', top: '200px' } }, s);
+    vectorPortrait(av, 'actress', 0, 0, 760, t0 + 2.2, 3);
+    life(av, t0 + 2, at(92), .3, .5);
+    polaroid(s, photo(1), 1180, 190, 520, 690, at(85.5), at(93.5), 5, 1600, 50);
+    polaroid(s, photo(0), 160, 230, 480, 640, at(86.5), at(93.5), -6, -1600, -50);
+    stamp(s, 'ПЕРВЫЙ РАЗ ПЕРЕД КАМЕРОЙ', 360, 900, at(88.2), at(93.5), -3, 52);
+    // дрожь
+    const shake = el('div', { class: 'center ruslan', style: { fontSize: '200px', color: 'var(--red)', whiteSpace: 'nowrap' } }, s, 'СТРАШНО!');
+    life(shake, at(91.2), at(94.3), .1, .3, {}, {}, 'translate(-50%,-50%)');
+    K(shake, at(91.2), .12, [{ marginLeft: '-8px' }, { marginLeft: '8px' }], { iter: 25, ease: 'linear' });
+    const q = el('div', { class: 'abs quote', style: { left: '180px', top: '360px', width: '1560px', textAlign: 'center', color: 'var(--paper)', fontSize: '84px' } }, s);
+    typeText(q, '«Забудьте про камеру.\nПойте так, как пели бы\nлюбимому доктору»', at(94.5), 20);
+    // занавес поверх
+    for (const side of [-1, 1]) {
+      const c = el('div', { class: 'abs', style: { top: 0, bottom: 0, width: '980px', [side < 0 ? 'left' : 'right']: 0, background: 'repeating-linear-gradient(90deg,#6e1d15 0 50px,#8a2a1e 50px 90px,#5a160f 90px 120px)', boxShadow: 'inset 0 -40px 80px rgba(0,0,0,.5)' } }, s);
+      K(c, t0 + .4, 1.6, [{ transform: 'translateX(0)' }, { transform: `translateX(${side * 960}px)` }], { ease: 'cubic-bezier(.6,0,.3,1)' });
+    }
+  }
+
+  /* 8. Съёмки: хлопушка, ждём солнца, лютый монтаж фото */
+  {
+    const t0 = at(102), t1 = at(120.4);
+    const s = scene(t0, t1, '#e9dcc0');
+    const sun = el('div', { class: 'abs', style: { left: '820px', top: '230px', width: '280px', height: '280px', borderRadius: '50%', background: 'var(--gold)', boxShadow: '0 0 120px rgba(201,162,74,.9)' } }, s);
+    K(sun, at(106.5), 3.5, [{ transform: 'translateY(380px)' }, { transform: 'none' }], { ease: 'ease-out' });
+    mountains(s, t0 + .1, 60);
+    const cloud = el('div', { class: 'abs', style: { left: '700px', top: '260px', width: '560px', height: '190px', borderRadius: '120px', background: '#f6efdc', boxShadow: '120px -50px 0 -10px #f6efdc, -110px -20px 0 -30px #f6efdc' } }, s);
+    K(cloud, at(107.5), 3, [{ transform: 'none' }, { transform: 'translateX(1300px)' }], { ease: 'ease-in-out' });
+    const wait = el('div', { class: 'abs', style: { left: '120px', top: '100px', font: "italic 70px 'PT Serif'" } }, s, 'ждём солнца…');
+    life(wait, at(106), at(111.5), .4, .4);
+    const clock = el('div', { class: 'abs mono', style: { left: '130px', top: '200px', fontSize: '60px', color: 'var(--red)' } }, s);
+    tickers.push(t => { const m = Math.floor(clamp(t - at(106), 0, 6) * 40); clock.textContent = `11:${String(10 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
+    life(clock, at(106.2), at(111.5), .4, .4);
+    // видоискатель
+    const vf = el('svg:svg', { viewBox: '0 0 1920 1080', width: 1920, height: 1080, style: { position: 'absolute', inset: 0 } }, s);
+    const vfk = { stroke: '#1c150e', 'stroke-width': 6, fill: 'none' };
+    ['M80 200 V80 H200', 'M1720 80 H1840 V200', 'M1840 880 V1000 H1720', 'M200 1000 H80 V880', 'M930 540 H990 M960 510 V570'].forEach((d, i) => drawPath(vf, d, t0 + .2 + i * .1, .6, vfk));
+    const tc = el('div', { class: 'abs mono', style: { right: '120px', top: '96px', fontSize: '36px', color: 'var(--ink)' } }, s);
+    tickers.push(t => { const f = Math.max(0, Math.floor((t - t0) * 24)); tc.textContent = `КАДР 17 · ДУБЛЬ 3 · ${String(Math.floor(f / 24)).padStart(2, '0')}:${String(f % 24).padStart(2, '0')}`; });
+    // хлопушка
+    const cb = el('div', { class: 'abs', style: { left: '560px', top: '250px', width: '800px' } }, s);
+    const top = el('div', { style: { height: '90px', background: 'repeating-linear-gradient(-45deg,#1c150e 0 60px,#efe3c8 60px 120px)', transformOrigin: '0 100%', border: '5px solid #1c150e' } }, cb);
+    el('div', { class: 'mono', style: { background: '#1c150e', color: '#efe3c8', padding: '30px 40px', fontSize: '44px', lineHeight: 1.5 } }, cb, 'НАШ МИЛЫЙ ДОКТОР<br>РЕЖ. Ш. АЙМАНОВ<br>КАДР 17 · ДУБЛЬ 3');
+    K(top, t0 + .9, .6, [{ transform: 'rotate(-28deg)' }, { transform: 'rotate(-28deg)', offset: .6 }, { transform: 'rotate(0deg)' }], { ease: 'ease-in' });
+    life(cb, t0 + .1, at(105.8), .4, .3, { transform: 'translateY(-700px)' }, { transform: 'translateY(900px) rotate(20deg)' });
+    const motor = el('div', { class: 'abs ruslan', style: { left: '1320px', top: '640px', fontSize: '120px', color: 'var(--red)' } }, s, 'МОТОР!');
+    life(motor, t0 + 1.5, at(105.8), .15, .3, { transform: 'scale(2.5) rotate(-10deg)' });
+    // «лютый монтаж»: фото пролетают сквозь камеру, со вспышками
+    const flash = el('div', { class: 'abs', style: { inset: 0, background: '#fff8e6', opacity: 0 } }, s);
+    const pics = [...PHOTOS, { src: 'assets/vectors/doctor.svg', cap: 'доктор Лавров' }, { src: 'assets/vectors/actress.svg', cap: '' }];
+    for (let i = 0; i < 12; i++) {
+      const p = pics[i % pics.length], st = at(112) + i * .58;
+      const n = el('div', { class: 'photo', style: { left: '660px', top: '200px', width: '600px', height: '720px' } }, s);
+      el('img', { src: p.src, alt: '' }, n); el('div', { class: 'cap' }, n, p.cap || '');
+      const rot = (i % 2 ? 1 : -1) * (6 + i % 3 * 4);
+      K(n, st, 1.15, [
+        { opacity: 0, transform: `scale(.15) rotate(${-rot * 3}deg)` },
+        { opacity: 1, transform: `scale(1) rotate(${rot}deg)`, offset: .45 },
+        { opacity: 1, transform: `scale(1.05) rotate(${rot}deg)`, offset: .7 },
+        { opacity: 0, transform: `scale(3.2) rotate(${rot * 2}deg)` },
+      ], { ease: 'cubic-bezier(.3,.6,.4,1)' });
+      if (i % 3 === 0) K(flash, st + .45, .25, [{ opacity: 0 }, { opacity: .85, offset: .2 }, { opacity: 0 }], { ease: 'linear' });
+    }
+    const land = el('div', { class: 'abs', style: { left: 0, right: 0, bottom: '90px', textAlign: 'center', font: "italic 66px 'PT Serif'", color: 'var(--ink)' } }, s, 'горы · сады · яблоки — «красивая и щедрая земля»');
+    life(land, at(111.5), at(120), .4, .4, { transform: 'translateY(60px)' });
+  }
+
+  /* 9. Пожелание зрителям */
+  {
+    const t0 = at(120), t1 = at(137.4);
+    const s = scene(t0, t1, 'var(--paper)');
+    rays(s, t0, t1, 'rgba(201,162,74,.2)', 28);
+    const q = el('div', { class: 'abs quote', style: { left: '200px', top: '220px', width: '1520px', textAlign: 'center', fontSize: '86px' } }, s);
+    typeText(q, '«Если так случится хотя бы раз —\nзначит, мы работали не зря.»', at(129.5), 18);
+    const pre = el('div', { class: 'abs', style: { left: 0, right: 0, top: '300px', textAlign: 'center', font: "italic 74px 'PT Serif'", color: 'var(--ink2)' } }, s, 'вспомнить своего доктора…<br>и просто сказать <span style="color:var(--red)">спасибо</span>');
+    life(pre, t0 + .8, at(129.2), .8, .5, { transform: 'translateY(40px)' });
+    const who = el('div', { class: 'abs who', style: { left: 0, right: 0, top: '690px', textAlign: 'center' } }, s, '— Шакен Айманов');
+    K(who, at(132), .8, [{ opacity: 0 }, { opacity: 1 }]);
+    if (window.VECTORS && VECTORS.aimanov) { const v = vectorPortrait(s, 'aimanov', 1500, 640, 400, at(130), 2); v.style.opacity = .9; }
+  }
+
+  /* 10. Премьера: билеты-штампы */
+  {
+    const t0 = at(137), t1 = at(150.3);
+    const s = scene(t0, t1, '#2a1f15');
+    const bg = el('img', { src: photo(0).src, alt: '', style: { position: 'absolute', inset: '-40px', width: 'calc(100% + 80px)', height: 'calc(100% + 80px)', objectFit: 'cover', filter: 'blur(14px) brightness(.45) sepia(.5)' } }, s);
+    K(bg, t0, t1 - t0, [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }], { ease: 'linear' });
+    title(s, 'ПРЕМЬЕРА', null, 90, 160, t0 + .3, 'var(--paper)');
+    const mk = (x, y, rot, a, b, c, st) => {
+      const n = el('div', { class: 'ticket', style: { left: x + 'px', top: y + 'px' } }, s);
+      el('div', { class: 't1' }, n, a); el('div', { class: 't2' }, n, b); el('div', { class: 't3' }, n, c);
+      K(n, st, .8, [{ opacity: 0, transform: `translateY(500px) rotate(${rot * 4}deg)` }, { opacity: 1, transform: `rotate(${rot}deg)` }], { ease: 'cubic-bezier(.3,1.3,.5,1)' });
+    };
+    mk(240, 420, -5, 'КИНОТЕАТРЫ', 'АЛМА-АТА', 'март 1958', t0 + 1.2);
+    mk(1060, 450, 4, 'КИНОТЕАТРЫ', 'МОСКВА', '12 июня 1958', at(144.5));
+    stamp(s, 'ПРИХОДИТЕ!', 760, 850, at(147.5), t1, -6, 80);
+  }
+
+  /* 11. Финал */
+  {
+    const t0 = at(150), t1 = DURATION;
+    const s = scene(t0, t1 + .1, 'var(--paper)', .5, .05);
+    rays(s, t0, t1, 'rgba(163,39,28,.1)', 30);
+    if (window.VECTORS && VECTORS.doctor) vectorPortrait(s, 'doctor', 760, 70, 560, t0 + .2, 2.4);
+    title(s, 'СПАСИБО, ДОКТОР.', null, 680, 140, t0 + 1.6, 'var(--red)', .05);
+    const disc = el('div', { class: 'abs', style: { left: 0, right: 0, top: '900px', textAlign: 'center', font: "italic 34px 'PT Serif'", color: 'var(--ink2)' } }, s,
+      'Воображаемое интервью. Реплики Ш. Айманова — художественная реконструкция.<br>«Наш милый доктор», «Казахфильм», 1957.');
+    K(disc, t0 + 3, 1, [{ opacity: 0 }, { opacity: 1 }]);
+    // диафрагма закрывается
+    K(s, t1 - 1.6, 1.6, [{ clipPath: 'circle(120% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }], { ease: 'ease-in' });
+  }
+}
+
+/* =========================================================================
+   ЭФФЕКТЫ ПЛЁНКИ (детерминированно от времени — одинаково в плеере и в рендере)
+   ========================================================================= */
+const grain = document.getElementById('grain'), gctx = grain.getContext('2d');
+const gimg = gctx.createImageData(grain.width, grain.height);
+const flick = document.getElementById('flicker');
+const scr = document.querySelectorAll('#scratches i'), dust = document.querySelectorAll('#scratches b');
+function fx(t) {
+  const frame = Math.floor(t * 24), r = rng(frame * 9973 + 1), d = gimg.data;
+  for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  gctx.putImageData(gimg, 0, 0);
+  flick.style.opacity = (r() * .22).toFixed(3);
+  world.style.transform = `translate(${((r() - .5) * 2.4).toFixed(2)}px,${((r() - .5) * 2.4).toFixed(2)}px)`;
+  scr.forEach(s => { const on = r() < .18; s.style.display = on ? 'block' : 'none'; if (on) { s.style.left = (r() * 1920) + 'px'; s.style.opacity = .3 + r() * .5; } });
+  dust.forEach(b => { const on = r() < .25; b.style.display = on ? 'block' : 'none'; if (on) { const z = 3 + r() * 9; Object.assign(b.style, { left: r() * 1920 + 'px', top: r() * 1080 + 'px', width: z + 'px', height: z * (0.5 + r()) + 'px' }); } });
+}
+
+let T = 0;
+function seek(t) {
+  T = clamp(t, 0, DURATION);
+  const ms = T * 1000;
+  for (const a of anims) a.currentTime = ms;
+  for (const s of scenes) s.n.style.display = (T >= s.t0 - .05 && T <= s.t1 + .05) ? '' : 'none';
+  for (const f of tickers) f(T);
+  fx(T);
+  ui.time.textContent = fmt(T) + ' / ' + fmt(DURATION);
+  if (!scrubbing) ui.scrub.value = Math.round(T / DURATION * 1000);
+}
+window.seek = seek;
+window.getDuration = () => DURATION;
+
+/* =========================================================================
+   ПЛЕЕР
+   ========================================================================= */
+const ui = { play: document.getElementById('play'), time: document.getElementById('time'), scrub: document.getElementById('scrub'), file: document.getElementById('file'), fs: document.getElementById('fs'), bar: document.getElementById('ui') };
+const audio = document.getElementById('audio');
+let hasAudio = false, playing = false, clock0 = 0, t0play = 0, scrubbing = false;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function fit() {
+  const st = document.getElementById('stage');
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `translate(-50%,-50%) scale(${k})`;
+  st.style.transformOrigin = 'center';
+}
+addEventListener('resize', fit);
+
+function setAudio(dur) {
+  hasAudio = true; SCALE = dur / BASE_AUDIO;
+  build(); seek(0);
+}
+audio.addEventListener('loadedmetadata', () => { if (!RENDER && isFinite(audio.duration)) setAudio(audio.duration); });
+ui.file.addEventListener('change', e => { const f = e.target.files[0]; if (f) { audio.src = URL.createObjectURL(f); audio.load(); } });
+
+function syncAudio() {
+  if (!hasAudio) return;
+  const at0 = T - LEADER;
+  if (playing && at0 >= 0 && at0 < audio.duration) {
+    if (Math.abs(audio.currentTime - at0) > .25) audio.currentTime = at0;
+    if (audio.paused) audio.play().catch(() => {});
+  } else if (!audio.paused) audio.pause();
+}
+function loop() {
+  if (playing) {
+    let t = t0play + (performance.now() - clock0) / 1000;
+    if (hasAudio && !audio.paused) t = audio.currentTime + LEADER;
+    if (t >= DURATION) { t = DURATION; setPlay(false); }
+    seek(t); syncAudio();
+  }
+  requestAnimationFrame(loop);
+}
+function setPlay(p) {
+  playing = p; ui.play.textContent = p ? '❚❚ Pause' : '▶ Play';
+  if (p) { if (T >= DURATION) T = 0; t0play = T; clock0 = performance.now(); }
+  syncAudio();
+}
+ui.play.onclick = () => setPlay(!playing);
+ui.scrub.oninput = () => { scrubbing = true; seek(ui.scrub.value / 1000 * DURATION); t0play = T; clock0 = performance.now(); if (hasAudio) audio.currentTime = Math.max(0, T - LEADER); scrubbing = false; };
+ui.fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); } });
+let hideT; addEventListener('pointermove', () => { ui.bar.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => playing && ui.bar.classList.add('hide'), 2200); });
+
+build(); fit(); seek(Q.has('t') ? +Q.get('t') : 0);
+if (!RENDER) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
